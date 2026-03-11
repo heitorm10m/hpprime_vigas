@@ -1,0 +1,3087 @@
+pragma mode(separator(.,;)integer(h32))
+VIGAS();VIEW "VIGAS 01",START()BEGIN startview(6,1);VIGAS();END;
+
+EXPORT Y1:=0,Y2:=0,Y3:=0,YN:=0, YNC:=0;
+EXPORT I1:=0,I2:=0,I3:=0,IT:=0;
+EXPORT A1:=0,A2:=0,A3:=0,AT:=0;
+EXPORT QT:=0, UNI1:=3, UNI2:=1, UNI3:=2;
+EXPORT V1:=[0], V2:=[0], V3:=[0], V4:=[0], V5:=[0], V6:=[0], V7:=[0];
+
+CALCULA_2_AREAS(B1,H1,B2,H2)
+BEGIN
+A1:=B1*H1;
+A2:=B2*H2;
+AT:=A1+A2;
+END;
+
+CALCULA_3_AREAS(B1,H1,B2,H2,B3,H3)
+BEGIN
+CALCULA_2_AREAS(B1,H1,B2,H2);
+A3:=B3*H3;
+AT:=AT+A3;
+END;
+
+CALCULA_IT_2_AREAS(B1,H1,B2,H2)
+BEGIN
+I1:=(B1*(H1^3)/12)+(A1*((Y1-YN)^2));
+I2:=(B2*(H2^3)/12)+(A2*((Y2-YN)^2));
+IT:=I1 + I2;
+END;
+
+CALCULA_IT_3_AREAS(B1,H1,B2,H2,B3,H3)
+BEGIN
+CALCULA_IT_2_AREAS(B1,H1,B2,H2);
+I3:=(B3*(H3^3)/12)+(A3*((Y3-YN)^2));
+IT:=IT + I3;
+END;
+
+MOSTRA_RESULTADOS_VIGA_3_AREAS(UNI)
+BEGIN
+IT:= I1+I2+I3;
+PRINT();
+PRINT("Área 1     =  " +ROUND(A1,5)+" "+L0(UNI)+"²");
+PRINT("Área 2     =  " +ROUND(A2,5)+" "+L0(UNI)+"²");
+PRINT("Área 3     =  " +ROUND(A3,5)+" "+L0(UNI)+"²");
+PRINT("Área Total=  " +ROUND(AT,5)+" "+L0(UNI)+"²");
+PRINT("\n Y1             =  " +ROUND(Y1,5)+" "+L0(UNI));
+PRINT(" Y2             =  " +ROUND(Y2,5)+" "+L0(UNI));
+PRINT(" Y3             =  " +ROUND(Y3,5)+" "+L0(UNI));
+PRINT("Y Neutro ⇊=  "+ROUND(YN,5)+" "+L0(UNI));
+PRINT("\nY Neutro ⇈=  "+ROUND(YNC,5)+" "+L0(UNI)); 
+PRINT("\nMomento de Inércia 1        =  " +I1+" "+L0(UNI)+"⁴");
+PRINT("Momento de Inércia 2        =  " +I2+" "+L0(UNI)+"⁴");
+PRINT("Momento de Inércia 3        =  " +I3+" "+L0(UNI)+"⁴");
+PRINT("Momento de Inércia Total é I=  " +IT+" "+L0(UNI)+"⁴");
+PRINT("\nMomento Estático é Q= " +QT+" "+L0(UNI)+"³");
+END;
+
+MOSTRA_RESULTADO_VIGA_2_AREAS(UNI)
+BEGIN
+IT:= I1+I2;
+PRINT();
+PRINT("Área 1     =  " +ROUND(A1,5)+" "+L0(UNI)+"²");
+PRINT("Área 2     =  " +ROUND(A2,5)+" "+L0(UNI)+"²");
+PRINT("Área Total=  " +ROUND(AT,5)+" "+L0(UNI)+"²");
+PRINT("\n Y1             =  " +ROUND(Y1,5)+" "+L0(UNI));
+PRINT(" Y2             =  " +ROUND(Y2,5)+" "+L0(UNI));
+PRINT("Y Neutro ⇊=  "+ROUND(YN,5)+" "+L0(UNI));
+PRINT("\nY Neutro ⇈=  "+ROUND(YNC,5)+" "+L0(UNI)); 
+PRINT("\nMomento de Inercia 1     =  " +I1+" "+L0(UNI)+"⁴");
+PRINT("Momento de Inercia 2     =  " +I2+" "+L0(UNI)+"⁴");
+PRINT("Momento de Inercia Total é I=  " +IT+" "+L0(UNI)+"⁴");
+PRINT("\nMomento Estático é Q= " +QT+" "+L0(UNI)+"³");
+END;
+
+MOSTRA_RESULTADOS()
+BEGIN
+RECT();
+TEXTOUT_P("|||||||| CÁlCULOS CONCLUÍDOS ||||||||",30,40,2,RGB(0,0,255));
+TEXTOUT_P("Os Valores Foram Calculados",80,80,2);
+TEXTOUT_P("De Cima para Baixo",110,100,2);
+TEXTOUT_P("Da Esquerda para a Direita",90,120,2);
+TEXTOUT_P("PRESSIONE UMA TECLA PARA CONTINUAR.",10,220,2); 
+WAIT();
+END;
+
+PAGINA_INICIAL()
+BEGIN
+RECT();
+TEXTOUT_P("┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓",55,30,2);
+TEXTOUT_P("┃        PROGRAMA PARA CALCULAR       ┃",55,45,2);
+TEXTOUT_P("┃         VIGAS EM USO ACADEMICO        ┃",55,60,2);
+TEXTOUT_P("┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛",55,75,2);
+TEXTOUT_P("PROGRAMA PROJETADO POR",10,160,2);
+TEXTOUT_P("Cássio S. Paiva",10,180,2);
+TEXTOUT_P("cassio_fk@hotmail.com",10,200,2);
+TEXTOUT_P("VERSÃO 0.5.1",240,200,2);
+TEXTOUT_P("PRESSIONE UMA TECLA PARA CONTINUAR.",10,220,2); 
+WAIT();
+END;
+
+EXPORT PRINT_VIGA(TIPO)
+BEGIN
+    LOCAL MSG1:= "VIGA EM ", AREAS;
+    LOCAL MSG2:= "SUPERIOR";
+    LOCAL MSG3:= "INTERMEDIARIA";
+    LOCAL MSG4:= "INFERIOR"; 
+    LOCAL A1X1, A1Y1, A1X2, A1Y2;
+    LOCAL A2X1, A2Y1, A2X2, A2Y2;
+    LOCAL A3X1, A3Y1, A3X2, A3Y2;
+    LOCAL T1X, T1Y, T2X, T2Y, T3X, T3Y; 
+    RECT();
+    RECT_P(0,0,320,20,RGB(0,0,0),RGB(0,0,255)); 
+    RECT_P(0,220,320,240,RGB(0,0,0),RGB(0,0,255));
+    TEXTOUT_P("PRESSIONE UMA TECLA PARA CONTINUAR",55,225,2,RGB(255,255,255));
+   IF TIPO == 1 THEN
+      MSG1:= MSG1 + "I"; 
+      A1X1:= 110; A1Y1:= 60; A1X2:= 210; A1Y2:= 80;
+      A2X1:= 150; A2Y1:= 80; A2X2:= 170; A2Y2:= 160;
+      A3X1:= 110; A3Y1:= 160; A3X2:= 210; A3Y2:= 180;
+      T1X:= 135; T1Y:= 35; 
+      T2X:= 180; T2Y:= 110;
+      T3X:= 135; T3Y:= 185;
+      AREAS:=3; 
+   END;
+   IF TIPO == 3 THEN
+      MSG1:= MSG1 + "⊃";
+      A1X1:= 110; A1Y1:= 60; A1X2:= 210; A1Y2:= 80;
+      A2X1:= 190; A2Y1:= 80; A2X2:= 210; A2Y2:= 160;
+      A3X1:= 110; A3Y1:= 160; A3X2:= 210; A3Y2:= 180;
+      T1X:= 130; T1Y:= 35; 
+      T2X:= 220; T2Y:= 110;
+      T3X:= 130; T3Y:= 185;
+      AREAS:=3;
+   END;
+   IF TIPO == 2 THEN
+      MSG1:= MSG1 + "C";
+      A1X1:= 110; A1Y1:= 60; A1X2:= 210; A1Y2:= 80;
+      A2X1:= 110; A2Y1:= 80; A2X2:= 130; A2Y2:= 160;
+      A3X1:= 110; A3Y1:= 160; A3X2:= 210; A3Y2:= 180;
+      T1X:= 130; T1Y:= 35; 
+      T2X:= 140; T2Y:= 110;
+      T3X:= 130; T3Y:= 185;
+      AREAS:=3;
+   END;
+   IF TIPO == 4 THEN
+      MSG1:= MSG1 + "H";
+      A1X1:= 110; A1Y1:= 60; A1X2:= 130; A1Y2:= 180;
+      A2X1:= 130; A2Y1:= 110; A2X2:= 190; A2Y2:= 130;
+      A3X1:= 190; A3Y1:= 60; A3X2:= 210; A3Y2:= 180;
+      T1X:= 30; T1Y:= 110; MSG2:="LATERAL ESQ";
+      T2X:= 140; T2Y:=80;  MSG3:="MEDIA";
+      T3X:= 220; T3Y:= 110; MSG4:="LATERAL DIR";
+      AREAS:=3;
+   END;
+   IF TIPO == 5 THEN
+      MSG1:= MSG1 + "∏";
+      A1X1:= 110; A1Y1:= 80; A1X2:= 130; A1Y2:= 180;
+      A2X1:= 110; A2Y1:= 60; A2X2:= 210; A2Y2:= 80;
+      A3X1:= 190; A3Y1:= 80; A3X2:= 210; A3Y2:= 180;
+      T1X:= 30; T1Y:= 110; MSG2:="LATERAL ESQ";
+      T2X:= 140; T2Y:=30;  MSG3:= "SUPERIOR";
+      T3X:= 220; T3Y:= 110; MSG4:="LATERAL DIR";
+      AREAS:=3;
+   END;
+   IF TIPO == 6 THEN
+      MSG1:= MSG1 + "U";
+      A1X1:= 110; A1Y1:= 60; A1X2:= 130; A1Y2:= 160;
+      A2X1:= 110; A2Y1:= 160; A2X2:= 210; A2Y2:= 180;
+      A3X1:= 190; A3Y1:= 60; A3X2:= 210; A3Y2:= 160;
+      T1X:= 30; T1Y:= 110; MSG2:="LATERAL ESQ";
+      T2X:= 140; T2Y:=190;  MSG3:= "INFERIOR";
+      T3X:= 220; T3Y:= 110; MSG4:="LATERAL DIR";
+      AREAS:=3;
+   END;
+   IF TIPO == 7 THEN
+      MSG1:= MSG1 + "T"; 
+      A1X1:= 110; A1Y1:= 60; A1X2:= 210; A1Y2:= 80;
+      A2X1:= 150; A2Y1:= 80; A2X2:= 170; A2Y2:= 160;
+      T1X:= 135; T1Y:= 35; 
+      T2X:= 180; T2Y:= 110;
+      AREAS:=2; 
+   END;
+   IF TIPO == 8 THEN
+      MSG1:= MSG1 + "⊥"; 
+      A2X1:= 150; A2Y1:= 80; A2X2:= 170; A2Y2:= 160;
+      A1X1:= 110; A1Y1:= 160; A1X2:= 210; A1Y2:= 180; 
+      T2X:= 180; T2Y:= 110; MSG2:= "INFERIOR";
+      T1X:= 135; T1Y:= 185; MSG4:= "SUPERIOR";
+      AREAS:=2; 
+   END;
+   IF TIPO == 9 THEN
+      MSG1:= " VIGA ▇▇";
+      A1X1:=100; A1X2:=220; A1Y1:=60; A1Y2:=180;
+      RECT_P(A1X1,A1Y1,A1X2,A1Y2,RGB(0,0,0),RGB(0,0,255));
+      TEXTOUT_P("LARGURA",A1X1 + 35,A1Y2 +15,2);
+      TEXTOUT_P("ALTURA", A1X2 +15, 120,2);
+      LINE_P(A1X1, A1Y2 + 10,A1X2, A1Y2 + 10);
+      LINE_P(A1X2 + 10,A1Y1,A1X2 + 10, A1Y2);
+      LINE_P(A1X2 + 5, A1Y1, A1X2 +15, A1Y1);
+      LINE_P(A1X2 + 5, A1Y2, A1X2 +15, A1Y2);
+      LINE_P(A1X1, A1Y2 + 5, A1X1 , A1Y2 + 15);
+      LINE_P(A1X2, A1Y2 + 5, A1X2 , A1Y2 + 15);
+      AREAS:=0; 
+   END;
+   IF TIPO == 10 THEN
+      MSG1:= " VIGA ⌈⌋";
+      A1X1:=100; A1X2:=220; A1Y1:=60; A1Y2:=180;
+      A2X1:=120; A2X2:=200; A2Y1:=80; A2Y2:=160;
+      RECT_P(A1X1,A1Y1,A1X2,A1Y2,RGB(0,0,0),RGB(0,0,255));
+      RECT_P(A2X1,A2Y1,A2X2,A2Y2,RGB(0,0,0),RGB(255,255,255));
+      TEXTOUT_P("LARGURA",A1X1 + 35,A1Y2 +15, 2);
+      TEXTOUT_P("ALTURA", A1X2 +15, 120, 2);
+      TEXTOUT_P("ESPESSURA", A1X1 - 10, A1Y1 - 35, 2);
+      TEXTOUT_P("VERTICAL", A1X1 - 10, A1Y1 - 25, 2);
+      TEXTOUT_P("ESPESSURA", 10, A2Y2, 2);
+      TEXTOUT_P("HORIZONTAL", 10, A2Y2 + 10, 2);
+      LINE_P(A1X1, A1Y2 + 10,A1X2, A1Y2 + 10);
+      LINE_P(A1X2 + 10,A1Y1,A1X2 + 10, A1Y2);
+      LINE_P(A1X2 + 5, A1Y1, A1X2 +15, A1Y1);
+      LINE_P(A1X2 + 5, A1Y2, A1X2 +15, A1Y2);
+      LINE_P(A1X1, A1Y2 + 5, A1X1 , A1Y2 + 15);
+      LINE_P(A1X2, A1Y2 + 5, A1X2 , A1Y2 + 15);
+      LINE_P(A1X1, A1Y1 - 10, A2X1, A1Y1 - 10);
+      LINE_P(A1X1, A1Y1 - 15, A1X1, A1Y1 - 5);
+      LINE_P(A2X1, A1Y1 - 15, A2X1, A1Y1 - 5);
+      LINE_P(A1X1 - 10, A2Y2, A1X1 - 10, A1Y2);
+      LINE_P(A1X1 - 15, A2Y2, A1X1 - 5, A2Y2);
+      LINE_P(A1X1 - 15, A1Y2, A1X1 - 5, A1Y2);
+      AREAS:=0; 
+   END;  
+  
+
+  IF AREAS == 3 THEN
+    RECT_P(A1X1,A1Y1,A1X2,A1Y2,RGB(0,0,0),RGB(0,0,255));
+    RECT_P(A2X1,A2Y1,A2X2,A2Y2,RGB(0,0,0),RGB(0,255,0));
+    RECT_P(A3X1,A3Y1,A3X2,A3Y2,RGB(0,0,0),RGB(255,0,0));
+    TEXTOUT_P("BARRA",T1X,T1Y,2); TEXTOUT_P(MSG2,T1X,T1Y+12,2);
+    TEXTOUT_P("BARRA",T2X,T2Y,2); TEXTOUT_P(MSG3,T2X,T2Y+12,2); 
+    TEXTOUT_P("BARRA",T3X,T3Y,2); TEXTOUT_P(MSG4,T3X,T3Y+12,2);
+  END;
+  IF AREAS == 2 THEN
+    RECT_P(A1X1,A1Y1,A1X2,A1Y2,RGB(0,0,0),RGB(0,0,255));
+    RECT_P(A2X1,A2Y1,A2X2,A2Y2,RGB(0,0,0),RGB(255,0,0));
+    TEXTOUT_P("BARRA",T1X,T1Y,2); TEXTOUT_P(MSG2,T1X,T1Y+12,2); 
+    TEXTOUT_P("BARRA",T2X,T2Y,2); TEXTOUT_P(MSG4,T2X,T2Y+12,2);
+  END;
+    TEXTOUT_P(MSG1,130,0,4,RGB(255,255,255));
+WAIT();
+END;
+
+CALCULA_VIGA_H(B1,H1,B2,H2,B3,H3)
+BEGIN
+CALCULA_3_AREAS(B1,H1,B2,H2,B3,H3);
+I1:=(H1^3)*B1/12;
+I2:=(H2^3)*B2/12;
+I3:=(H3^3)*B3/12;
+IT:=I1+I2+I3;
+QT:=((A1/2)*(H1/4))+((A2/2)*(H2/4))+((A3/2)*(H3/4));
+END;
+
+MOSTRAR_VIGA_H(B1,H1,B2,H2,B3,H3,UNI)
+BEGIN
+PRINT();
+PRINT("         ┏━━━┓                                     ┏━━━┓ ");
+PRINT("         ┃       ┃                                     ┃       ┃");
+PRINT("         ┃       ┗━━━━━━━━━━━━━━━━┛      ┃");
+PRINT("         ┃                                                       ┃");
+PRINT("         ┃*A1               *A2                   *A3┃");
+PRINT("         ┃                                                       ┃");
+PRINT("         ┃       ┏━━━━━━━━━━━━━━━━┓      ┃");
+PRINT("         ┃       ┃                                     ┃       ┃");
+PRINT("         ┗━━━┛                                     ┗━━━┛");
+PRINT("\n\tCalculado as Áreas.");
+PRINT(" A1= "+B1+" * "+H1+" = "+A1+" "+L0(UNI)+"²");
+PRINT(" A2= "+B2+" * "+H2+" = "+A2+" "+L0(UNI)+"²");
+PRINT(" A3= "+B3+" * "+H3+" = "+A3+" "+L0(UNI)+"²");
+PRINT(" AT= "+A1+" + "+A2+" + "+A3+" = "+AT+" "+L0(UNI)+"²");
+WAIT();
+PRINT("\n\tCalculando o Momento de Inércia I.");
+PRINT("\nI= Σ [(Bi*Hi³)/12");
+PRINT("\nI1= ("+B1+" * "+H1+"³)/12 ");
+PRINT("I1= "+I1+" "+L0(UNI)+"⁴");
+PRINT("\nI2= ("+B2+" * "+H2+"³)/12 ");
+PRINT("I2= "+I2+" "+L0(UNI)+"⁴");
+PRINT("\nI3= ("+B3+" * "+H3+"³)/12 ");
+PRINT("I3= "+I3+" "+L0(UNI)+"⁴");
+PRINT("\nIT= "+I1+" + "+I2+" + "+I3);
+PRINT("\nIT= "+IT+" "+L0(UNI)+"⁴");
+WAIT();
+PRINT("Para o Momento Estático Q:");
+PRINT("\nQ=((A1/2)*(H1/4))+((A2/2)*(H2/4))+((A3/2)*(H3/4))\n");
+PRINT("Q= (("+A1+" / 2) * ("+H1+" /4)) +");
+PRINT("(("+A2+" /2) * ("+H2+" /4)) +");
+PRINT("(("+A3+" /2) * ("+H3+" /4)) +");
+PRINT("\nQT= "+QT+" "+L0(UNI)+"³");
+PRINT("\nPressinone Uma Tecla Para continuar.");
+WAIT();
+END;
+
+CALCULA_YN_VIGAS_I(B1,H1,B2,H2,B3,H3)
+BEGIN
+CALCULA_3_AREAS(B1,H1,B2,H2,B3,H3);
+Y1:=H1/2;
+Y2:=H1+(H2/2);
+Y3:=H1+H2+(H3/2);
+YN:=((Y1*A1)+(Y2*A2)+(Y3*A3))/AT;
+YNC:=H1+H2+H3-YN;
+END;
+
+CALCULA_I_VIGAS_I(B1,H1,B2,H2,B3,H3)
+BEGIN
+CALCULA_IT_3_AREAS(B1,H1,B2,H2,B3,H3);
+IF YN>H1  AND YN<(H1 +H2) THEN
+QT:=(YN-Y1)*A1+((YN-H1)/2)*(YN-H1)*B2;
+ELSE
+IF YN<=H1 THEN
+QT:=(YN*B1)*(YN/2);
+ELSE
+QT:=(YNC*B3)*(YNC/2);
+END;
+END;
+END;
+
+CALCULA_YN_VIGAS_Π(B1,H1,B2,H2,B3,H3)
+BEGIN
+CALCULA_3_AREAS(B1,H1,B2,H2,B3,H3);
+Y1:=H1/2;
+Y2:=H1+(H2/2);
+Y3:=H1+(H3/2);
+YN:=((Y1*A1)+(Y2*A2)+(Y3*A3))/AT;
+IF H2>=H3 THEN
+YNC:=H1+H2-YN;
+ELSE
+YNC:=H1+H3-YN;
+END;
+END;
+
+CALCULA_I_VIGAS_Π(B1,H1,B2,H2,B3,H3)
+BEGIN
+CALCULA_IT_3_AREAS(B1,H1,B2,H2,B3,H3);
+IF YN>H1 AND YN<(H1+H2) AND YN<(H1+H3) THEN
+QT:=((YN-Y1)*A1)+(((YN-H1)^2)/2)*(B2+B3);
+ELSE
+IF YN<=H1 THEN
+QT:=(YN*B1)*(YN/2);
+ELSE
+IF YN<=(H1+H2) AND YN>(H1+H3) THEN
+QT:=(YNC*B2)*(YNC/2);
+ELSE
+QT:=(YNC*B3)*(YNC/2);
+END;
+END;
+END;
+END;
+
+CALCULA_VIGA_U(B1,H1,B2,H2,B3,H3)
+BEGIN
+CALCULA_3_AREAS(B1,H1,B2,H2,B3,H3);
+Y1:=H1/2;
+Y2:=H2/2;
+IF H1>=H2 THEN
+Y3:=H1 + H3/2;
+ELSE
+Y3:=H2 + H3/2;
+END;
+YN:=((Y1*A1)+(Y2*A2)+(Y3*A3))/AT;
+IF H1>=H2 THEN
+YNC:=H1+H3-YN;
+ELSE
+YNC:=H2+H3-YN;
+END;
+CALCULA_IT_3_AREAS(B1,H1,B2,H2,B3,H3);
+IF YNC>H3 AND YNC<(H3+H2) AND YN<(H1+H3) THEN
+QT:=((YNC-(H3/2))*A3)+(((YNC-H3)^2)/2)*(B1+B2);
+ELSE
+IF YNC<=H3 THEN
+QT:=(YNC*B3)*(YNC/2);
+ELSE
+IF YNC<=(H3+H1) AND YN>(H3+H2) THEN
+QT:=(YN*B1)*(YN/2);
+ELSE
+QT:=(YN*B2)*(YN/2);
+END;
+END;
+END;
+END;
+
+CALCULA_VIGA_EM_T(B1,H1,B2,H2)
+BEGIN
+CALCULA_2_AREAS(B1,H1,B2,H2);
+Y1:=H1/2;
+Y2:=H1+H2/2;
+YN:=((Y1*A1)+(Y2*A2))/(A1+A2);
+YNC:=(H1+H2)-YN;
+CALCULA_IT_2_AREAS(B1,H1,B2,H2);
+IF YN<=H1 THEN
+QT:=(YN*B1)*(YN/2);
+ELSE
+QT:=(YNC*B2)*(YNC/2);
+END;
+END;
+
+VER_VIGA_I()
+BEGIN
+PRINT();
+PRINT("  ┏━━━━━━━━━━━━━━━┓");
+PRINT("  ┃              *A1              ┃");
+PRINT("  ┗━━━━━┳━━━┳━━━━━┛");
+PRINT("                ┃       ┃");
+PRINT("                ┃*A2┃");
+PRINT("                ┃       ┃");
+PRINT("  ┏━━━━━┻━━━┻━━━━━┓");
+PRINT("  ┃              *A3              ┃");
+PRINT("  ┗━━━━━━━━━━━━━━━┛"); 
+END;
+VER_VIGA_C()
+BEGIN
+PRINT();
+PRINT("  ┏━━━━━━━━━━━━━━━┓");
+PRINT("  ┃              *A1              ┃");
+PRINT("  ┣━━━┳━━━━━━━━━━━┛");
+PRINT("  ┃       ┃");
+PRINT("  ┃*A2┃");
+PRINT("  ┃       ┃");
+PRINT("  ┣━━━┻━━━━━━━━━━━┓");
+PRINT("  ┃              *A3              ┃");
+PRINT("  ┗━━━━━━━━━━━━━━━┛"); 
+END;
+
+VER_VIGA_⊃()
+BEGIN
+PRINT();
+PRINT("  ┏━━━━━━━━━━━━━━━┓");
+PRINT("  ┃              *A1              ┃");
+PRINT("  ┗━━━━━━━━━━━┳━━━┫");
+PRINT("                              ┃       ┃");
+PRINT("                              ┃*A2┃");
+PRINT("                              ┃       ┃");
+PRINT("  ┏━━━━━━━━━━━┻━━━┫");
+PRINT("  ┃              *A3              ┃");
+PRINT("  ┗━━━━━━━━━━━━━━━┛");
+END;
+
+MOSTRAR_CALCULOS_VIGA_I(B1,H1,B2,H2,B3,H3,UNI,MENU)
+BEGIN
+LOCAL VER_CONTAS;
+VER_CONTAS:=MSGBOX("\nDeseja Ver os Cálculos Passo a Passo.\n\n", TRUE);
+IF VER_CONTAS == 1 THEN
+Z:=1;
+IF MENU == 1 THEN
+VER_VIGA_I();
+END;
+IF MENU == 2 THEN
+VER_VIGA_C();
+END;
+IF MENU == 3 THEN
+VER_VIGA_⊃();
+END;
+PRINT("\n\tCalculado as Áreas.");
+PRINT(" A1= "+B1+" * "+H1+" = "+A1+" "+L0(UNI)+"²");
+PRINT(" A2= "+B2+" * "+H2+" = "+A2+" "+L0(UNI)+"²");
+PRINT(" A3= "+B3+" * "+H3+" = "+A3+" "+L0(UNI)+"²");
+PRINT(" AT= "+A1+" + "+A2+" + "+A3+" = "+AT+" "+L0(UNI)+"²");
+WAIT();
+PRINT("\n\tCalculando o Centro de Massa YN\nDe Cima Para Baixo.");
+PRINT("\n Y1= "+H1+"/2 = "+Y1+" "+L0(UNI));
+PRINT(" Y2= "+H1+" + "+H2+"/2 = "+Y2+" "+L0(UNI));
+PRINT(" Y3= "+H1+" + "+H2+" + "+H3+"/2 = "+Y3+" "+L0(UNI));
+PRINT("\nYN =   Σ(Yi x Ai)");
+PRINT("       ──────────");
+PRINT("                Σ(Ai)\n");
+PRINT("\nYN=      Y1*A1 + Y2*A2 + Y3*A3");
+PRINT("          ─────────────────────");
+PRINT("                         A1 + A2 + A3");
+PRINT("\nYN=      "+Y1+"*"+A1+" + "+Y2+"*"+A2+" + "+Y3+"*"+A3);
+PRINT("         ───────────────────────────");
+PRINT("                "+A1+" + "+A2+" + "+A3);
+WAIT();
+PRINT("\nYN= "+YN+" "+L0(UNI));
+PRINT("\n\tPara a Parte Inferior ao Yn Temos:");
+PRINT("\nYNC= H1 + H2 + H3 - YN");
+PRINT("\nYNC= "+H1+" + "+H2+" + "+H3+" - "+YN);
+PRINT("YNC= "+YNC+" "+L0(UNI));
+WAIT();
+PRINT("\n\tCalculando o Momento de Inércia I.");
+PRINT("\nI= Σ [(Bi*Hi³)/12 + (Yi - YN)² * Ai]");
+PRINT("\nI1= ("+B1+" * "+H1+"³)/12 + ("+Y1+" - "+YN+")² * "+A1);
+PRINT("I1= "+I1+" "+L0(UNI)+"⁴");
+PRINT("\nI2= ("+B2+" * "+H2+"³)/12 + ("+Y2+" - "+YN+")² * "+A2);
+PRINT("I2= "+I2+" "+L0(UNI)+"⁴");
+PRINT("\nI3= ("+B3+" * "+H3+"³)/12 + ("+Y3+" - "+YN+")² * "+A3);
+PRINT("I3= "+I3+" "+L0(UNI)+"⁴");
+PRINT("\nIT= "+I1+" + "+I2+" + "+I3);
+PRINT("\nIT= "+IT+" "+L0(UNI)+"⁴");
+WAIT();
+IF YN>H1  AND YN<(H1 +H2) THEN
+PRINT("\n\tO Y Neutro Está Localizado na Área 2,\nEntão Pode-se Encontrar o Momento Estático Q\nUtilizando Tanto a Geometria da Parte Superior ao YN, Quanto da Parte Inferior ao YN\nPara Estes Calculos Foi Utilizada a Parte Superior ao YN.");
+PRINT("\nQT= (YN-Y1)*A1 + {(YN-H1)/2}*{(YN-H1)*B2}");
+PRINT("\nQT= ("+YN+" - "+Y1+") * "+A1+" + ");
+PRINT("        {("+YN+" - "+H1+")/2} * {("+YN+" - "+H1+") * "+B2+"}");
+PRINT("\nQT= "+QT+" "+L0(UNI)+"³");
+ELSE
+IF YN<=H1 THEN
+PRINT("\n\tO Y Neutro Está Localizado na Area 1,\nEntão Pode-se Encontrar o Momento Estático Q\nUtilizando Geometria da Parte Superior ao YN.");
+PRINT("QT= (YN*B1)*(YN/2)");
+PRINT("QT= ("+YN+" * "+B1+") * ("+YN+" /2)");
+PRINT("\nQT= "+QT+" "+L0(UNI)+"³");
+ELSE
+PRINT("\n\tO Y Neutro Está Localizado na Area 3,\nEntão Pode-se Encontrar o Momento Estático Q\nUtilizando Geometria da Parte Inferior ao YN.");
+PRINT("QT= (YNC*B3)*(YNC/2)");
+PRINT("QT= ("+YNC+" * "+B3+") * ("+YNC+" /2)");
+PRINT("\nQT= "+QT+" "+L0(UNI)+"³");
+END;
+END;
+PRINT("\n\nPressinone Uma Tecla Para continuar.");
+WAIT();
+ELSE
+Z:=1;
+END;
+END;
+
+MOSTRAR_CALCULOS_VIGA_П(B1,H1,B2,H2,B3,H3,UNI)
+BEGIN
+LOCAL VER_CONTAS;
+VER_CONTAS:=MSGBOX("\nDeseja Ver os Cálculos Passo a Passo.\n\n", TRUE);
+IF VER_CONTAS == 1 THEN
+Z:=1;
+PRINT();
+PRINT("  ┏━━━━━━━━━━━━━━━┓");
+PRINT("  ┃                *A1            ┃");
+PRINT("  ┣━━━┳━━━━━━━┳━━━┫");
+PRINT("  ┃       ┃                ┃       ┃");
+PRINT("  ┃*A2┃                ┃*A3┃");
+PRINT("  ┃       ┃                ┃       ┃");
+PRINT("  ┗━━━┛                 ┗━━━┛"); 
+PRINT("\n\tCalculado as Áreas.");
+PRINT(" A1= "+B1+" * "+H1+" = "+A1+" "+L0(UNI)+"²");
+PRINT(" A2= "+B2+" * "+H2+" = "+A2+" "+L0(UNI)+"²");
+PRINT(" A3= "+B3+" * "+H3+" = "+A3+" "+L0(UNI)+"²");
+PRINT(" AT= "+A1+" + "+A2+" + "+A3+" = "+AT+" "+L0(UNI)+"²");
+WAIT();
+PRINT("\n\tCalculando o Centro de Massa YN\nDe Cima Para Baixo.");
+PRINT("\n Y1= "+H1+"/2 = "+Y1+" "+L0(UNI));
+PRINT(" Y2= "+H1+" + "+H2+"/2 = "+Y2+" "+L0(UNI));
+PRINT(" Y3= "+H1+" + "+H3+"/2 = "+Y3+" "+L0(UNI));
+PRINT("\nYN =   Σ(Yi x Ai)");
+PRINT("       ──────────");
+PRINT("                Σ(Ai)\n");
+PRINT("\nYN=      Y1*A1 + Y2*A2 + Y3*A3");
+PRINT("          ─────────────────────");
+PRINT("                         A1 + A2 + A3");
+PRINT("\nYN=      "+Y1+"*"+A1+" + "+Y2+"*"+A2+" + "+Y3+"*"+A3);
+PRINT("         ───────────────────────────");
+PRINT("                "+A1+" + "+A2+" + "+A3);
+WAIT();
+PRINT("\nYN= "+YN+" "+L0(UNI));
+PRINT("\n\tPara a Parte Inferior ao Yn Temos:");
+IF H2>=H3 THEN
+PRINT("\nYNC= H1+ H2 - YN");
+PRINT("YNC= "+H1+" + "+H2+" - "+YN);
+ELSE
+PRINT("\nYNC= H1 + H3 - YN");
+PRINT("YNC= "+H1+" + "+H3+" - "+YN);
+END;
+PRINT("YNC= "+YNC+" "+L0(UNI));
+WAIT();
+PRINT("\n\tCalculando o Momento de Inércia I.");
+PRINT("\nI= Σ [(Bi*Hi³)/12 + (Yi - YN)² * Ai]");
+PRINT("\nI1= ("+B1+" * "+H1+"³)/12 + ("+Y1+" - "+YN+")² * "+A1);
+PRINT("I1= "+I1+" "+L0(UNI)+"⁴");
+PRINT("\nI2= ("+B2+" * "+H2+"³)/12 + ("+Y2+" - "+YN+")² * "+A2);
+PRINT("I2= "+I2+" "+L0(UNI)+"⁴");
+PRINT("\nI3= ("+B3+" * "+H3+"³)/12 + ("+Y3+" - "+YN+")² * "+A3);
+PRINT("I3= "+I3+" "+L0(UNI)+"⁴");
+PRINT("\nIT= "+I1+" + "+I2+" + "+I3);
+PRINT("\nIT= "+IT+" "+L0(UNI)+"⁴");
+WAIT();
+PRINT("\nCalculo do Momento Estático Q");
+IF YN>H1 AND YN<(H1+H2) AND YN<(H1+H3) THEN
+PRINT("\nO YN se Encontra-se no Meio das Duas Barras Inferiores\nEntão Pode-se Calcular o Q Pela Area Sobre a Linha Neltra Assim: ");
+PRINT("\nQT= (YN-Y1)*A1 + [{(YN-H1)²}/2]*(B2+B3)");
+PRINT("\nQT= ("+YN+" - "+Y1+") * "+A1+" + \n[{("+YN+" - "+H1+")²}/2} * ("+B2+" + "+B3+")");
+PRINT("\nQT= "+QT+" "+L0(UNI)+"³");
+ELSE
+IF YN<=H1 THEN
+PRINT("O YN Está na Area Superior\nEntão Podemos Calcular o Q Assim:");
+PRINT("\nQT= (YN*B1)*(YN/2)");
+PRINT("\nQT= ("+YN+" * "+B1+") * ("+YN+"/2)");
+PRINT("\nQT= "+QT+" "+L0(UNI)+"³");
+ELSE
+IF YN<=(H1+H2) AND YN>(H1+H3) THEN
+PRINT("O YN Encontra-se na Area 2\nEntão Pode-se calcular o Q Assim:");
+PRINT("\nQT= (YNC*B2)*(YNC/2)");
+PRINT("\nQT= ("+YNC+" * "+B2+") * ("+YNC+"/2)");
+PRINT("\nQT= "+QT+" "+L0(UNI)+"³");
+ELSE
+PRINT("O YN Encontra-se na Area 3\nEntão Pode-se Calcular o Q Assim:");
+PRINT("QT= (YNC*B3)*(YNC/2)");
+PRINT("\nQT= ("+YNC+" * "+B3+") * ("+YNC+"/2)");
+PRINT("\nQT= "+QT+" "+L0(UNI)+"³");
+END;
+END;
+END;
+PRINT("\n\n\nPressinone Uma Tecla Para continuar.");
+WAIT();
+ELSE
+Z:=1;
+END;
+END;
+
+MOSTRAR_VIGA_EM_U(B1,H1,B2,H2,B3,H3,UNI)
+BEGIN
+LOCAL VER_CONTAS;
+VER_CONTAS:=MSGBOX("\nDeseja Ver os Cálculos Passo a Passo.\n\n", TRUE);
+IF VER_CONTAS == 1 THEN
+Z:=1;
+PRINT();
+PRINT("  ┏━━━┓                ┏━━━┓ ");
+PRINT("  ┃       ┃                ┃       ┃");
+PRINT("  ┃*A1┃                ┃*A2┃");
+PRINT("  ┃       ┃                ┃       ┃");
+PRINT("  ┣━━━┻━━━━━━━┻━━━┫");
+PRINT("  ┃                *A3            ┃");
+PRINT("  ┗━━━━━━━━━━━━━━━┛"); 
+PRINT("\n\tCalculado as Áreas.");
+PRINT(" A1= "+B1+" * "+H1+" = "+A1+" "+L0(UNI)+"²");
+PRINT(" A2= "+B2+" * "+H2+" = "+A2+" "+L0(UNI)+"²");
+PRINT(" A3= "+B3+" * "+H3+" = "+A3+" "+L0(UNI)+"²");
+PRINT(" AT= "+A1+" + "+A2+" + "+A3+" = "+AT+" "+L0(UNI)+"²");
+WAIT();
+PRINT("\n\tCalculando o Centro de Massa YN\nDe Cima Para Baixo.");
+PRINT("\n Y1= "+H1+"/2 = "+Y1+" "+L0(UNI));
+PRINT(" Y2= "+H2+"/2 = "+Y2+" "+L0(UNI));
+IF H1>=H2 THEN
+PRINT(" Y3= "+H1+" + "+H3+"/2 = "+Y3+" "+L0(UNI));
+ELSE
+PRINT(" Y3= "+H2+" + "+H3+"/2 = "+Y3+" "+L0(UNI));
+END;
+PRINT("\nYN =   Σ(Yi x Ai)");
+PRINT("       ──────────");
+PRINT("                Σ(Ai)\n");
+PRINT("\nYN=      Y1*A1 + Y2*A2 + Y3*A3");
+PRINT("          ─────────────────────");
+PRINT("                         A1 + A2 + A3");
+PRINT("\nYN=      "+Y1+"*"+A1+" + "+Y2+"*"+A2+" + "+Y3+"*"+A3);
+PRINT("         ───────────────────────────");
+PRINT("                "+A1+" + "+A2+" + "+A3);
+WAIT();
+PRINT("\nYN= "+YN+" "+L0(UNI));
+PRINT("\n\tPara a Parte Inferior ao Yn Temos:");
+IF H1>=H2 THEN
+PRINT("\nYNC= H1 + H3 - YN");
+PRINT("YNC= "+H1+" + "+H3+" - "+YN);
+ELSE
+PRINT("\nYNC= H2 + H3 - YN");
+PRINT("YNC= "+H3+" + "+H3+" - "+YN);
+END;
+PRINT("YNC= "+YNC+" "+L0(UNI));
+WAIT();
+PRINT("\n\tCalculando o Momento de Inércia I.");
+PRINT("\nI= Σ [(Bi*Hi³)/12 + (Yi - YN)² * Ai]");
+PRINT("\nI1= ("+B1+" * "+H1+"³)/12 + ("+Y1+" - "+YN+")² * "+A1);
+PRINT("I1= "+I1+" "+L0(UNI)+"⁴");
+PRINT("\nI2= ("+B2+" * "+H2+"³)/12 + ("+Y2+" - "+YN+")² * "+A2);
+PRINT("I2= "+I2+" "+L0(UNI)+"⁴");
+PRINT("\nI3= ("+B3+" * "+H3+"³)/12 + ("+Y3+" - "+YN+")² * "+A3);
+PRINT("I3= "+I3+" "+L0(UNI)+"⁴");
+PRINT("\nIT= "+I1+" + "+I2+" + "+I3);
+PRINT("\nIT= "+IT+" "+L0(UNI)+"⁴");
+WAIT();
+PRINT("\nCalculo do Momento Estático Q");
+IF YNC>H3 AND YNC<(H1+H3) AND YNC<(H2+H3) THEN
+PRINT("\nO YN se Encontra-se no Meio das Duas Barras Superiores\nEntão Pode-se Calcular o Q Pela Area Sobre a Linha Neltra Assim: ");
+PRINT("\nQT= (YNC-(H3/2))*A3 + [{(YNC-H3)²}/2]*(B1+B2)");
+PRINT("\nQT= ("+YNC+" - "+ H3 /2 +") * "+A3+" + \n[{("+YNC+" - "+H3+")²}/2} * ("+B1+" + "+B2+")");
+PRINT("\nQT= "+QT+" "+L0(UNI)+"³");
+ELSE
+IF YNC<=H3 THEN
+PRINT("O YN Está na Area Inferior\nEntão Podemos Calcular o Q Assim:");
+PRINT("\nQT= (YNC*B3)*(YNC/2)");
+PRINT("\nQT= ("+YNC+" * "+B3+") * ("+YNC+"/2)");
+PRINT("\nQT= "+QT+" "+L0(UNI)+"³");
+ELSE
+IF YNC<=(H3+H1) AND YN>(H3+H2) THEN
+PRINT("O YN Encontra-se na Area 1\nEntão Pode-se calcular o Q Assim:");
+PRINT("\nQT= (YN*B1)*(YN/2)");
+PRINT("\nQT= ("+YN+" * "+B1+") * ("+YN+"/2)");
+PRINT("\nQT= "+QT+" "+L0(UNI)+"³");
+ELSE
+PRINT("O YN Encontra-se na Area 2\nEntão Pode-se Calcular o Q Assim:");
+PRINT("QT= (YN*B2)*(YN/2)");
+PRINT("\nQT= ("+YN+" * "+B2+") * ("+YN+"/2)");
+PRINT("\nQT= "+QT+" "+L0(UNI)+"³");
+END;
+END;
+END;
+PRINT("\n\n\nPressinone Uma Tecla Para continuar.");
+WAIT();
+ELSE
+Z:=1;
+END;
+END;
+
+VER_VIGA_T()
+BEGIN
+PRINT();
+PRINT("  ┏━━━━━━━━━━━━━━━┓");
+PRINT("  ┃              *A1              ┃");
+PRINT("  ┗━━━━━┳━━━┳━━━━━┛");
+PRINT("                ┃       ┃");
+PRINT("                ┃*A2┃");
+PRINT("                ┃       ┃");
+PRINT("                ┗━━━┛");
+END;
+
+VER_VIGA_⊥()
+BEGIN
+PRINT();
+PRINT("                ┏━━━┓");
+PRINT("                ┃       ┃");
+PRINT("                ┃*A1┃");
+PRINT("                ┃       ┃");
+PRINT("  ┏━━━━━┻━━━┻━━━━━┓");
+PRINT("  ┃              *A2              ┃");
+PRINT("  ┗━━━━━━━━━━━━━━━┛"); 
+END;
+
+MOSTRAR_CALCULOS_VIGA_T(B1,H1,B2,H2,UNI,MENU)
+BEGIN
+LOCAL VER_CONTAS;
+VER_CONTAS:=MSGBOX("\nDeseja Ver os Cálculos Passo a Passo.\n\n", TRUE);
+IF VER_CONTAS == 1 THEN
+Z:=1;
+IF MENU== 7THEN
+VER_VIGA_T();
+END;
+IF MENU==8 THEN
+VER_VIGA_⊥();
+END;
+PRINT("\n\tCalculado as Áreas.");
+PRINT(" A1= "+B1+" * "+H1+" = "+A1+" "+L0(UNI)+"²");
+PRINT(" A2= "+B2+" * "+H2+" = "+A2+" "+L0(UNI)+"²");
+PRINT(" AT= "+A1+" + "+A2+" = "+AT+" "+L0(UNI)+"²");
+WAIT();
+PRINT("\n\tCalculando o Centro de Massa YN\nDe Cima Para Baixo.");
+PRINT("\n Y1= "+H1+"/2 = "+Y1+" "+L0(UNI));
+PRINT(" Y2= "+H1+" + "+H2+"/2 = "+Y2+" "+L0(UNI));
+PRINT("\nYN =   Σ(Yi x Ai)");
+PRINT("       ──────────");
+PRINT("                Σ(Ai)\n");
+PRINT("\nYN=      Y1*A1 + Y2*A2 ");
+PRINT("          ───────────────");
+PRINT("                     A1 + A2");
+PRINT("\nYN=      "+Y1+"*"+A1+" + "+Y2+"*"+A2);
+PRINT("         ──────────────────────────");
+PRINT("              "+A1+" + "+A2);
+WAIT();
+PRINT("\nYN= "+YN+" "+L0(UNI));
+PRINT("\n\tPara a Parte Inferior ao Yn Temos:");
+PRINT("\nYNC= H1 + H2 - YN");
+PRINT("\nYNC= "+H1+" + "+H2+" - "+YN);
+PRINT("YNC= "+YNC+" "+L0(UNI));
+WAIT();
+PRINT("\n\tCalculando o Momento de Inércia I.");
+PRINT("\nI= Σ [(Bi*Hi³)/12 + (Yi - YN)² * Ai]");
+PRINT("\nI1= ("+B1+" * "+H1+"³)/12 + ("+Y1+" - "+YN+")² * "+A1);
+PRINT("I1= "+I1+" "+L0(UNI)+"⁴");
+PRINT("\nI2= ("+B2+" * "+H2+"³)/12 + ("+Y2+" - "+YN+")² * "+A2);
+PRINT("I2= "+I2+" "+L0(UNI)+"⁴");
+PRINT("\nIT= "+I1+" + "+I2);
+PRINT("\nIT= "+IT+" "+L0(UNI)+"⁴");
+WAIT();
+IF YN<=H1 THEN
+PRINT("\n\tO Y Neutro Está Localizado na Area 1,\nEntão Pode-se Encontrar o Momento Estático Q\nUtilizando Geometria da Parte Superior ao YN.");
+PRINT("QT= (YN*B1)*(YN/2)");
+PRINT("QT= ("+YN+" * "+B1+") * ("+YN+" /2)");
+PRINT("\nQT= "+QT+" "+L0(UNI)+"³");
+ELSE
+PRINT("\n\tO Y Neutro Está Localizado na Area 2 ,\nEntão Pode-se Encontrar o Momento Estático Q\nUtilizando Geometria da Parte Inferior ao YN.");
+PRINT("QT= (YNC*B2)*(YNC/2)");
+PRINT("QT= ("+YNC+" * "+B2+") * ("+YNC+" /2)");
+PRINT("\nQT= "+QT+" "+L0(UNI)+"³");
+END;
+PRINT("\n\n\nPressinone Uma Tecla Para continuar.");
+WAIT();
+ELSE
+Z:=1;
+END;
+END;
+
+CORRECAO(UNI_ENTRA, UNI_SAI)
+BEGIN
+LOCAL CORREÇÃO:=MAKEMAT(0,5,5);
+LOCAL I;
+FOR I FROM 1 TO 5 DO
+CORREÇÃO(I,I):=1;
+END;
+CORREÇÃO(1,2):=0.1; CORREÇÃO(1,3):=0.001;
+CORREÇÃO(1,4):=0.03937; CORREÇÃO(1,5):=0.003280839;
+CORREÇÃO(2,1):=10; CORREÇÃO(2,3):=0.01;
+CORREÇÃO(2,4):=0.3937; CORREÇÃO(2,5):=0.0328;
+CORREÇÃO(3,1):=1000; CORREÇÃO(3,2):=100;
+CORREÇÃO(3,4):=39.37; CORREÇÃO(3,5):=3.28084;
+CORREÇÃO(4,1):=25.4; CORREÇÃO(4,2):=2.54;
+CORREÇÃO(4,3):=0.0254; CORREÇÃO(4,5):=0.08333;
+CORREÇÃO(5,1):=304.8; CORREÇÃO(5,2):=30.48;
+CORREÇÃO(5,3):=0.3048; CORREÇÃO(5,4):=12;
+
+A:=A*CORREÇÃO(UNI_ENTRA, UNI_SAI);
+B:=B*CORREÇÃO(UNI_ENTRA, UNI_SAI);
+C:=C*CORREÇÃO(UNI_ENTRA, UNI_SAI);
+D:=D*CORREÇÃO(UNI_ENTRA, UNI_SAI);
+E:=E*CORREÇÃO(UNI_ENTRA, UNI_SAI);
+F:=F*CORREÇÃO(UNI_ENTRA, UNI_SAI);
+END;
+
+FAZ_VIGA_QUADRADA(MENU)
+BEGIN
+LOCAL MENU2, UNI_ENTRA:=2, VER_CONTAS;
+Z:=0;
+REPEAT 
+CHOOSE(MENU2,"VIGA ▇▇","INSERIR DADOS", "CALCULAR","MOSTRA","Voltar");
+  IF MENU2 == 1THEN
+     INPUT({{UNI_ENTRA,{"mm","cm","m","in","ft"},{40,30,2}}}, "Escolha a Unidade de Entrada", "UNIDADE: ", "Selecione a Opção."); 
+     PRINT_VIGA(MENU);
+     A:=0; B:=0;
+     INPUT({{A,[0,1],{50,20,0}},{B,[0,1],{50,20,1}}},"Insira as Medidas",{"LARGURA= ","ALTURA= "},{"Largura da Barra","Altura da Barra"});
+  END;
+  IF MENU2 == 2 THEN
+     IT:=0; AT:=0; QT:=0;
+     INPUT({{UNI1,{"mm","cm","m","in","ft"},{40,30,2}}}, "Escolha a Unidade de Saída.", "UNIDADE: ", "Selecione a Opção.");
+     CORRECAO(UNI_ENTRA, UNI1);
+     IF A<=0 OR B<=0 THEN
+        MSGBOX(" \nGEOMETRIA INVALIDA\nLARGURA E ALTURA DEVEM SER MAIORES QUE ZERO.\n ");
+        AT:=0; IT:=0; QT:=0;
+     ELSE
+        AT:= A * B; 
+        IT:= (A*(B^3))/12;
+        QT:= (AT/2)*(B/4);
+        MOSTRA_RESULTADOS();
+     END;
+  END;
+  IF MENU2 == 3 THEN
+     PRINT();
+     PRINT("\nÁrea Total=  " +AT+" "+L0(UNI1)+"²");
+     PRINT("\nMomento de Inercia Total é I=  " +IT+" "+L0(UNI1)+"⁴");
+     PRINT("\nMomento Estático é Q= " +QT+" "+L0(UNI1)+"³");
+     PRINT("\n\n\nPressinone Uma Tecla Para continuar.");
+     WAIT();
+     LOCAL VER_CONTAS;
+     VER_CONTAS:=MSGBOX("\nDeseja Ver os Cálculos Passo a Passo.\n\n", TRUE);
+     IF VER_CONTAS == 1 THEN
+        PRINT();
+        PRINT("\n\tCalculado a Área.");
+        PRINT(" A= "+A+" * "+B+" = "+AT+" "+L0(UNI1)+"²");
+        PRINT("\n\tCalculando o Momento de Inércia I.");
+        PRINT(" I=  (B * H³)/12 ");
+        PRINT(" I= ("+A+" * "+B+"³)/12");
+        PRINT(" I= "+IT+" "+L0(UNI1)+"⁴");
+        PRINT("\nCalculo do Momento Estático Q");
+        PRINT(" Q= (B * H²)/8");
+        PRINT(" Q= ("+A+" * "+B+"²) /8");
+        PRINT(" Q= "+QT+" "+L0(UNI1)+"³");
+        PRINT("\n\nPressinone Uma Tecla Para continuar.");
+        WAIT();
+     END;
+  END;
+UNTIL Z == 1 OR MENU2 == 4;
+END;
+
+FAZ_VIGA_QUADRADA_F(MENU)
+BEGIN
+LOCAL MENU2, UNI_ENTRA:=2, VER_CONTAS;
+Z:=0;
+REPEAT 
+CHOOSE(MENU2,"VIGA ⌈⌋","INSERIR DADOS", "CALCULAR","MOSTRA","Voltar");
+IF MENU2 == 1THEN
+   INPUT({{UNI_ENTRA,{"mm","cm","m","in","ft"},{40,30,2}}}, "Escolha a Unidade de Entrada", "UNIDADE: ", "Selecione a Opção."); 
+   PRINT_VIGA(MENU);
+   A:=0; B:=0; C:=0; D:=0;
+   INPUT({{A,[0,1],{50,20,0}},{B,[0,1],{50,20,1}},{C,[0,1],{50,20,2}},{D,[0,1],{50,20,3}}},"Insira as Medidas",{"LARGURA= ","ALTURA= ","ESPESSURA HORI= ", "ESPESSURA VERT= "},{"Largura da Barra","Altura da Barra","Espessura", "Espessura"});
+END;
+IF MENU2 == 2 THEN
+     IT:=0; AT:=0; QT:=0;
+     INPUT({{UNI1,{"mm","cm","m","in","ft"},{40,30,2}}}, "Escolha a Unidade de Saída.", "UNIDADE: ", "Selecione a Opção.");
+     CORRECAO(UNI_ENTRA, UNI1);
+     IF A<=0 OR B<=0 OR C<=0 OR D<=0 THEN
+        MSGBOX(" \nGEOMETRIA INVALIDA\nTODAS AS DIMENSOES DEVEM SER MAIORES QUE ZERO.\n ");
+        AT:=0; IT:=0; QT:=0;
+     ELSE
+        IF (2*D)>=A OR (2*C)>=B THEN
+           MSGBOX(" \nGEOMETRIA INVALIDA\nA SECAO VAZADA COLAPSOU.\nVERIFIQUE AS ESPESSURAS.\n ");
+           AT:=0; IT:=0; QT:=0;
+        ELSE
+           AT:=(A*B) - ((A-2*D)*(B-2*C));
+           I1:= ((A*(B^3))/12);
+           I2:= (((A-2*D)*(B-2*C)^3)/12);
+           IT:= I1 -I2;
+           Y1:= (((B-2*C)/4)*(D)*((B-2*C)/2));
+           Y2:= ((B /2)-(C /2))*(C * A);
+           QT:= Y1+Y2+Y1;
+           MOSTRA_RESULTADOS();
+        END;
+     END;
+
+END;
+  IF MENU2 == 3 THEN
+     PRINT();
+     PRINT("\nÁrea Total=  " +AT+" "+L0(UNI1)+"²");
+     PRINT("\nMomento de Inercia Total é I=  " +IT+" "+L0(UNI1)+"⁴");
+     PRINT("\nMomento Estático é Q= " +QT+" "+L0(UNI1)+"³");
+     PRINT("\n\n\nPressinone Uma Tecla Para continuar.");
+     WAIT();
+     LOCAL VER_CONTAS;
+     VER_CONTAS:=MSGBOX("\nDeseja Ver os Cálculos Passo a Passo.\n\n", TRUE);
+     IF VER_CONTAS == 1 THEN
+        PRINT();
+        PRINT("\n\tCalculado a Área.");
+        PRINT(" A= ("+A+" * "+B+") - ("+(A-2*D)+" * "+(B-2*C)+")");
+        PRINT(" A ="+AT+" "+L0(UNI1)+"²");
+        PRINT("\n\tCalculando o Momento de Inércia I.");
+        PRINT(" I= Σ [(Bi*Hi³)/12"); 
+        PRINT(" \nI1= ("+A+" * "+B+"³)/12 = "+I1);
+        PRINT(" \nI2= ("+(A -2*D)+" * "+(B -2*C)+"³)/12 = "+I2);
+        PRINT(" \nI=  "+I1+" - "+I2+" = "+IT+" "+L0(UNI1)+"⁴");
+        WAIT();
+        PRINT("\nCalculo do Momento Estático Q");
+        PRINT(" Q= ∑(ȳ * A′)");
+        PRINT("\n Q1= "+(((B-2*C)/4)+" * ("+(D)+" * "+((B-2*C)/2))+") = "+Y1);
+        PRINT("\n Q2= "+((B /2)-(C /2))+" * ("+C+" * "+A+") = "+Y2);
+        PRINT("\n Q3= "+(((B-2*C)/4)+" * ("+(D)+" * "+((B-2*C)/2))+") = "+Y1);
+        PRINT("\n Q= "+Y1+" + "+Y2+" + "+Y1+" = "+QT+" "+L0(UNI1)+"³");
+        PRINT("\nPressinone Uma Tecla Para continuar.");
+        WAIT();
+     END;
+  END;
+
+UNTIL Z == 1 OR MENU2 == 4;
+END;
+
+PROPRIEDADES_VIGAS()
+BEGIN
+LOCAL UNI_ENTRA:=2;
+LOCAL MENU, MENU2;
+CHOOSE(MENU,"TIPO DA VIGA","VIGA EM I", "VIGA EM C","VIGA EM ⊃","VIGA EM H","VIGA EM Π","VIGA EM U","VIGA EM T","VIGA EM ⊥","VIGA ██","VIGA ⌊⌉","Voltar");
+CASE
+IF MENU == 1 OR MENU == 2  OR MENU ==3 THEN 
+REPEAT
+RECT_P();
+CHOOSE(MENU2,"VIGA","INSERIR DADOS", "CALCULAR","MOSTRA","Voltar");
+Z:=0;
+IF MENU2 == 1THEN
+INPUT({{UNI_ENTRA,{"mm","cm","m","in","ft"},{40,30,2}}}, "Escolha a Unidade de Entrada", "UNIDADE: ", "Selecione a Opção."); 
+PRINT_VIGA(MENU);
+A:=0; B:=0; C:=0; D:=0; E:=0; F:=0;
+INPUT({{A,[0,1],{20,20,0}},{B,[0,1],{20,20,1}},{C,[0,1],{20,20,2}},{D,[0,1],{20,20,3}},{E,[0,1],{20,20,4}},{F,[0,1],{20,20,5}}},"Insira as Medidas",{"B1= ","H1= ","B2= ","H2= ","B3= ","H3= "},{"Largura da Barra Superior","Altura da Barra Superior","Largura da Barra Intermediaria","Altura da Barra Intermediaria","Largura da Barra Inferior","Altura da Barra Inferior"});
+END;
+IF MENU2 == 2 THEN
+Y1:=0; Y2:=0; Y3:=0; YN:=0; YNC:=0; I1:=0; I2:=0; I3:=0; IT:=0; A1:=0; A2:=0; A3:=0; AT:=0; QT:=0;
+INPUT({{UNI1,{"mm","cm","m","in","ft"},{40,30,2}}}, "Escolha a Unidade de Saída.", "UNIDADE: ", "Selecione a Opção.");
+CORRECAO(UNI_ENTRA, UNI1);
+CALCULA_YN_VIGAS_I(A,B,C,D,E,F);
+CALCULA_I_VIGAS_I(A,B,C,D,E,F);
+MOSTRA_RESULTADOS();
+END;
+IF MENU2 == 3 THEN
+MOSTRA_RESULTADOS_VIGA_3_AREAS(UNI1);
+WAIT();
+MOSTRAR_CALCULOS_VIGA_I(A,B,C,D,E,F,UNI1,MENU);
+END;
+UNTIL MENU2 == 4  OR Z == 1;
+END;
+
+
+IF MENU ==4 THEN
+REPEAT 
+CHOOSE(MENU2,"VIGA EM H","INSERIR DADOS", "CALCULAR","MOSTRA","Voltar");
+IF MENU2 == 1THEN
+INPUT({{UNI_ENTRA,{"mm","cm","m","in","ft"},{40,30,2}}}, "Escolha a Unidade de Entrada", "UNIDADE: ", "Selecione a Opção."); 
+PRINT_VIGA(MENU);
+A:=0; B:=0; C:=0; D:=0; E:=0; F:=0;
+INPUT({{A,[0,1],{20,20,0}},{B,[0,1],{20,20,1}},{C,[0,1],{20,20,2}},{D,[0,1],{20,20,3}},{E,[0,1],{20,20,4}},{F,[0,1],{20,20,5}}},"Insira as Medidas",{"B1= ","H1= ","B2= ","H2= ","B3= ","H3= "},{"Largura da Barra Lateral Esquerda","Altura da Barra Lateral Esquerda","Largura da Barra Intermediaria","Altura da Baraa Intermediaria","Largura da Barra Direita","Altura da Barra Direita"});
+END;
+IF MENU2 == 2 THEN
+Y1:=0; Y2:=0; Y3:=0; YN:=0; YNC:=0; I1:=0; I2:=0; I3:=0; IT:=0; A1:=0; A2:=0; A3:=0; AT:=0; QT:=0;
+INPUT({{UNI1,{"mm","cm","m","in","ft"},{40,30,2}}}, "Escolha a Unidade de Saída.", "UNIDADE: ", "Selecione a Opção.");
+CORRECAO(UNI_ENTRA, UNI1);
+CALCULA_VIGA_H(A,B,C,D,E,F);
+MOSTRA_RESULTADOS();
+END;
+IF MENU2 == 3 THEN
+MOSTRAR_VIGA_H(A,B,C,D,E,F,UNI1);
+END;
+UNTIL MENU2 == 4;
+END;
+END;
+
+IF  MENU == 5 THEN
+Z:=0;
+REPEAT 
+CHOOSE(MENU2,"VIGA EM Π","INSERIR DADOS", "CALCULAR","MOSTRA","Voltar");
+IF MENU2 == 1THEN
+INPUT({{UNI_ENTRA,{"mm","cm","m","in","ft"},{40,30,2}}}, "Escolha a Unidade de Entrada", "UNIDADE: ", "Selecione a Opção."); 
+PRINT_VIGA(MENU);
+A:=0; B:=0; C:=0; D:=0; E:=0; F:=0;
+INPUT({{A,[0,1],{20,20,0}},{B,[0,1],{20,20,1}},{C,[0,1],{20,20,2}},{D,[0,1],{20,20,3}},{E,[0,1],{20,20,4}},{F,[0,1],{20,20,5}}},"Insira as Medidas",{"B1= ","H1= ","B2= ","H2= ","B3= ","H3= "},{"Largura da Barra Superior","Altura da Barra Superior","Largura da Barra Inferior Esquerda","Altura da barra Inferior Esquerda","Largura da barra Inferior Direita","Altura da Barra Inferior Direita"});
+END;
+IF MENU2 == 2 THEN
+Y1:=0; Y2:=0; Y3:=0; YN:=0; YNC:=0; I1:=0; I2:=0; I3:=0; IT:=0; A1:=0; A2:=0; A3:=0; AT:=0; QT:=0;
+INPUT({{UNI1,{"mm","cm","m","in","ft"},{40,30,2}}}, "Escolha a Unidade de Saída.", "UNIDADE: ", "Selecione a Opção.");
+CORRECAO(UNI_ENTRA, UNI1);
+CALCULA_YN_VIGAS_Π(A,B,C,D,E,F);
+CALCULA_I_VIGAS_Π(A,B,C,D,E,F);
+MOSTRA_RESULTADOS();
+END;
+IF MENU2 == 3 THEN
+MOSTRA_RESULTADOS_VIGA_3_AREAS(UNI1);
+WAIT();
+MOSTRAR_CALCULOS_VIGA_П(A,B,C,D,E,F,UNI1);
+END;
+UNTIL MENU2 == 4  OR Z == 1;
+END;
+
+IF  MENU == 6 THEN
+Z:=0;
+REPEAT 
+CHOOSE(MENU2,"VIGA EM U","INSERIR DADOS", "CALCULAR","MOSTRA","Voltar");
+IF MENU2 == 1THEN
+INPUT({{UNI_ENTRA,{"mm","cm","m","in","ft"},{40,30,2}}}, "Escolha a Unidade de Entrada", "UNIDADE: ", "Selecione a Opção."); 
+PRINT_VIGA(MENU);
+A:=0; B:=0; C:=0; D:=0; E:=0; F:=0;
+INPUT({{A,[0,1],{20,20,0}},{B,[0,1],{20,20,1}},{C,[0,1],{20,20,2}},{D,[0,1],{20,20,3}},{E,[0,1],{20,20,4}},{F,[0,1],{20,20,5}}},"Insira as Medidas",{"B1= ","H1= ","B2= ","H2= ","B3= ","H3= "},{"Largura da Barra Superior Esquerda","Altura da Barra Superior Esquerda","Largura da Barra Superior Direita","Altura da barra Superior Direita","Largura da barra Inferior","Altura da Barra Inferior"});
+END;
+IF MENU2 == 2 THEN
+Y1:=0; Y2:=0; Y3:=0; YN:=0; YNC:=0; I1:=0; I2:=0; I3:=0; IT:=0; A1:=0; A2:=0; A3:=0; AT:=0; QT:=0;
+INPUT({{UNI1,{"mm","cm","m","in","ft"},{40,30,2}}}, "Escolha a Unidade de Saída.", "UNIDADE: ", "Selecione a Opção.");
+CORRECAO(UNI_ENTRA, UNI1);
+CALCULA_VIGA_U(A,B,C,D,E,F);
+MOSTRA_RESULTADOS();
+END;
+IF MENU2 == 3 THEN
+MOSTRA_RESULTADOS_VIGA_3_AREAS(UNI1);
+WAIT();
+MOSTRAR_VIGA_EM_U(A,B,C,D,E,F,UNI1);
+END;
+UNTIL MENU2 == 4  OR Z == 1;
+END;
+
+
+IF MENU == 7 THEN
+Z:=0;
+REPEAT 
+CHOOSE(MENU2,"VIGA EM T","INSERIR DADOS", "CALCULAR","MOSTRA","Voltar");
+IF MENU2 == 1THEN
+INPUT({{UNI_ENTRA,{"mm","cm","m","in","ft"},{40,30,2}}}, "Escolha a Unidade de Entrada", "UNIDADE: ", "Selecione a Opção."); 
+PRINT_VIGA(MENU);
+A:=0; B:=0; C:=0; D:=0; E:=0; F:=0;
+INPUT({{A,[0,1],{20,20,0}},{B,[0,1],{20,20,1}},{C,[0,1],{20,20,2}},{D,[0,1],{20,20,3}}},"Insira as Medidas",{"B1= ","H1= ","B2= ","H2= "},{"Largura da Barra Superior","Altura da Barra Superior","Largura da Barra Inferior","Altura da barra Inferior"});
+END;
+IF MENU2 == 2 THEN
+Y1:=0; Y2:=0; YN:=0; YNC:=0; I1:=0; I2:=0; IT:=0; A1:=0; A2:=0; AT:=0; QT:=0;
+INPUT({{UNI1,{"mm","cm","m","in","ft"},{40,30,2}}}, "Escolha a Unidade de Saída.", "UNIDADE: ", "Selecione a Opção.");
+CORRECAO(UNI_ENTRA, UNI1);
+CALCULA_VIGA_EM_T(A,B,C,D);
+MOSTRA_RESULTADOS();
+END;
+IF MENU2 == 3 THEN
+MOSTRA_RESULTADO_VIGA_2_AREAS(UNI1);
+WAIT();
+MOSTRAR_CALCULOS_VIGA_T(A,B,C,D,UNI1,MENU);
+END;
+UNTIL MENU2 == 4  OR Z == 1;
+END;
+
+IF MENU == 8 THEN
+Z:=0;
+REPEAT 
+CHOOSE(MENU2,"VIGA EM ⊥","INSERIR DADOS", "CALCULAR","MOSTRA","Voltar");
+IF MENU2 == 1THEN
+INPUT({{UNI_ENTRA,{"mm","cm","m","in","ft"},{40,30,2}}}, "Escolha a Unidade de Entrada", "UNIDADE: ", "Selecione a Opção."); 
+PRINT_VIGA(MENU);
+A:=0; B:=0; C:=0; D:=0; E:=0; F:=0;
+INPUT({{A,[0,1],{20,20,0}},{B,[0,1],{20,20,1}},{C,[0,1],{20,20,2}},{D,[0,1],{20,20,3}}},"Insira as Medidas",{"B1= ","H1= ","B2= ","H2= "},{"Largura da Barra Superior","Altura da Barra Superior","Largura da Barra Inferior","Altura da barra Inferior"});
+END;
+IF MENU2 == 2 THEN
+Y1:=0; Y2:=0; YN:=0; YNC:=0; I1:=0; I2:=0; IT:=0; A1:=0; A2:=0; AT:=0; QT:=0;
+INPUT({{UNI1,{"mm","cm","m","in","ft"},{40,30,2}}}, "Escolha a Unidade de Saída.", "UNIDADE: ", "Selecione a Opção.");
+CORRECAO(UNI_ENTRA, UNI1);
+CALCULA_VIGA_EM_T(A,B,C,D);
+MOSTRA_RESULTADOS();
+END;
+IF MENU2 == 3 THEN
+MOSTRA_RESULTADO_VIGA_2_AREAS(UNI1);
+WAIT();
+MOSTRAR_CALCULOS_VIGA_T(A,B,C,D,UNI1,MENU);
+WAIT();
+END;
+UNTIL MENU2 == 4  OR Z == 1;
+END;
+
+IF MENU == 9 THEN
+FAZ_VIGA_QUADRADA(9);
+END;
+
+IF MENU == 10 THEN
+FAZ_VIGA_QUADRADA_F(10);
+END;
+END;
+
+/////////////
+
+//FORÇA
+
+
+///////////
+
+ORGANIZA_FORÇA_MOMENTO(MAT_INICIAL,TAM,LINHA)
+BEGIN
+LOCAL MENOR,COLUNA:=1, CONT,COL_MENOR, PROPRIEDADE, AUX;
+   WHILE COLUNA <= TAM DO
+      MENOR:=MAT_INICIAL(LINHA,COLUNA);
+      PROPRIEDADE:=MAT_INICIAL(LINHA +1, COLUNA);
+      FOR CONT FROM COLUNA + 1 TO TAM DO
+          IF MAT_INICIAL(LINHA,CONT) < MENOR THEN
+              AUX:=MENOR;
+              MENOR:=MAT_INICIAL(LINHA,CONT);
+              MAT_INICIAL(LINHA,CONT):=AUX;
+              AUX:=PROPRIEDADE;
+              PROPRIEDADE:=MAT_INICIAL(LINHA +1, CONT);
+              MAT_INICIAL(LINHA +1, CONT):=AUX; 
+          END;
+      END;
+   M1(LINHA,COLUNA):=MENOR;
+   M1(LINHA +1, COLUNA):=PROPRIEDADE;
+   COLUNA:=COLUNA +1;
+   END;
+END;
+
+FAZ_VETOR()
+BEGIN
+  LOCAL CONT, AUX, CONT_MATRIZ, CONT_VETOR, NAO_COLOCA, LINHA:=3, FIM;
+  REDIM(V1,{1});
+  V1(1):=0; 
+  IF K == 1 THEN
+     IF M1(1,1) ≠ 0 THEN
+        V1(2):=M1(1,1);
+        V1(3):=M1(1,2);
+        CONT_VETOR:=3;
+     ELSE
+        V1(2):=M1(1,2);
+        CONT_VETOR:=2;
+      END;
+    END;
+   IF K == 2  OR K == 3 THEN
+      V1(1):=0;
+      V1(2):=G;
+      CONT_VETOR:=2;
+   END;
+
+   REPEAT 
+      IF LINHA == 3 THEN
+        FIM:=I; 
+      END;
+      IF LINHA == 5 THEN
+        FIM:=J; 
+      END; 
+      IF LINHA == 7 THEN
+        FIM:=2 * H; 
+      END;  
+      FOR CONT_MATRIZ FROM 1 TO FIM DO
+         NAO_COLOCA:=0;
+         FOR CONT FROM 1 TO CONT_VETOR DO
+            IF M1(LINHA,CONT_MATRIZ) == V1(CONT) THEN
+               NAO_COLOCA:= NAO_COLOCA +1; 
+            END;
+
+         END;
+         IF NAO_COLOCA == 0 THEN
+            CONT_VETOR:=CONT_VETOR +1;
+            V1(CONT_VETOR):=M1(LINHA,CONT_MATRIZ)
+         END;
+      END;
+  LINHA:= LINHA +2;
+  UNTIL LINHA >= 8;
+   FOR CONT FROM 2 TO CONT_VETOR DO
+      FOR CONT_MATRIZ FROM CONT +1 TO CONT_VETOR DO
+         IF V1(CONT_MATRIZ) < V1(CONT) THEN
+           AUX:=V1(CONT);
+           V1(CONT):=V1(CONT_MATRIZ);
+           V1(CONT_MATRIZ):=AUX; 
+         END;
+
+      END;
+   END;
+   IF V1(CONT_VETOR) ≠ G THEN
+      V1(CONT_VETOR +1):=G;
+   END;
+   REDIM(V2,{1}); REDIM(V3,{1}); REDIM(V4,{1}); REDIM(V5,{1}); REDIM(V6,{1}); REDIM(V7,{1});
+   
+    LOCAL NUM:= SIZE(V1);
+    Z:= NUM(1);
+   FOR CONT_VETOR FROM 1 TO Z DO
+    V2(CONT_VETOR):=0; V3(CONT_VETOR):=0; V4(CONT_VETOR):=0; V5(CONT_VETOR):=0; V6(CONT_VETOR):=0; V7(CONT_VETOR):=0; 
+   END; 
+
+END;
+
+FAZ_VETOR2()
+BEGIN
+LOCAL CONT, CONT2;
+    FOR CONT FROM 1 TO I DO
+       FOR CONT2 FROM 1 TO Z DO
+          IF M1(3,CONT) == V1(CONT2) THEN
+            V2(CONT2):=V2(CONT2) + M1(4,CONT); 
+          END;
+              
+       END;
+    END;
+
+    IF K==1 THEN
+       
+      FOR CONT FROM 1 TO Z DO
+          IF V1(CONT) == M1(1,1) THEN
+             V2(CONT):=V2(CONT)+M1(2,1)
+          END;
+
+      END;
+      FOR CONT FROM 1 TO Z DO
+          IF V1(CONT) == M1(1,2) THEN
+             V2(CONT):=V2(CONT)+M1(2,2)
+          END;
+      END;
+    END;
+   IF K == 2 THEN
+      V2(1):=V2(1) + M1(2,1);
+   END;
+   IF K == 3 THEN
+      V2(Z):=V2(Z) + M1(2,2);
+   END;
+   
+REDIM(M2,{1,1});
+M2(1,1):=0;
+REDIM(M2,{2,Z - 1}); 
+   
+REDIM(M3,{1,1});
+M3(1,1):=0;
+REDIM(M3,{3,Z -1});
+
+REDIM(M4,{1,1});
+M4(1,1):=0;
+REDIM(M4,{4,Z -1});       
+END;
+
+ORGANIZA_VETOR(VETOR)
+BEGIN
+LOCAL AUX, CONT1, CONT2, TAMANHO:=SIZE(VETOR), TAM;
+   TAM:= TAMANHO(1);
+   FOR CONT1 FROM 1 TO TAM DO
+       
+       FOR CONT2 FROM CONT1 TO TAM DO
+           IF VETOR(CONT2) < VETOR(CONT1) THEN
+              AUX:=VETOR(CONT2);
+              VETOR(CONT2):= VETOR(CONT1);
+              VETOR(CONT1):=AUX;
+           END;
+       END;
+        
+   END;
+  
+END;
+
+FAZ_VETOR_MOMENTO_APLICADO()
+BEGIN
+IF K==2 THEN
+   V4(1):=M1(2,3);
+END;
+IF K==3 THEN
+   V4(Z):=M1(2,3);
+END;
+LOCAL CONT, CONT2;
+    FOR CONT FROM 1 TO J DO
+       FOR CONT2 FROM 1 TO Z DO
+          IF M1(5,CONT) == V1(CONT2) THEN
+            V4(CONT2):=V4(CONT2) + M1(6,CONT); 
+          END;
+              
+       END;
+    END;
+
+
+END;
+
+FAZ_MATRIZ_FORCA()
+BEGIN
+LOCAL CONT, CORTE;
+LOCAL CONTADOR1,CONTADOR2,CONTADOR3, CONT1:=1, CONT2:=2,CONT3,CONT4;
+LOCAL X, Y, X0, Y0, X1, Y1;
+
+
+LOCAL MATRIZAUX := MAKEMAT(0,2,H);
+     FOR CONTADOR1 FROM 1 TO H DO
+        CONT3:=M1(8,CONT2) - M1(8,CONT1);
+        CONT4:=M1(7,CONT2) - M1(7, CONT1);
+        MATRIZAUX(1, CONTADOR1):= CONT3/CONT4;
+        MATRIZAUX(2, CONTADOR1):= M1(8,CONT1); 
+        
+        CONT1:= CONT1 +2;
+        CONT2:= CONT2 +2; 
+     END;
+
+LOCAL POSI_INICIAL:= MAKEMAT(0,1,H), POSI_FINAL:= MAKEMAT(0,1,H);
+        CONT1:= 1;
+        CONT2:= 2; 
+    FOR CONTADOR1 FROM 1 TO  H DO
+       FOR CONTADOR2 FROM 1 TO Z DO
+          IF M1(7,CONT1) == V1(CONTADOR2)THEN
+             POSI_INICIAL(1, CONTADOR1):=CONTADOR2;
+          END;
+          IF M1(7, CONT2) == V1(CONTADOR2) THEN
+             POSI_FINAL(1, CONTADOR1):=CONTADOR2;
+          END;
+
+       END;
+        CONT1:= CONT1 +2;
+        CONT2:= CONT2 +2; 
+    END;
+
+
+        FOR CONT FROM 1 TO H DO
+            CONT1:= POSI_INICIAL(1, CONT); 
+            CONT2:= POSI_FINAL(1, CONT);
+            M2(1, CONT1):= MATRIZAUX(1, CONT);
+            M2(2, CONT1):= MATRIZAUX(2, CONT);
+            CORTE:= CONT2 - CONT1; 
+            WHILE CORTE > 1 DO
+            CONT1:= CONT1 + 1;
+            M2(1, CONT1):= MATRIZAUX(1, CONT);
+            X:= V1(CONT1); 
+            X0:= V1(POSI_INICIAL(1,CONT));
+            Y0:= MATRIZAUX(2, CONT);
+            X1:= V1(CONT2);
+            Y1:= ((X1 - X0) * MATRIZAUX(1,CONT)) + Y0; 
+            Y:= Y0 + ((X-X0)*(Y1-Y0))/(X1-X0); 
+            M2(2, CONT1):= Y;
+            CORTE:= CORTE - 1;
+            END;
+
+
+
+        END;
+END;
+
+FAZ_VETOR_CORTANTE()
+BEGIN
+V3(1):=V2(1);
+V6(1):=0;
+LOCAL CONT, TAMANHO;
+     FOR CONT FROM 2 TO Z DO
+        TAMANHO:=V1(CONT) - V1(CONT - 1); 
+        V3(CONT):= V3(CONT - 1) + V2(CONT) + (M3(1,CONT - 1)*TAMANHO^2) + (M3(2,CONT - 1)*TAMANHO);
+        V6(CONT):= V3(CONT) - V2(CONT);
+      END;
+     FOR CONT FROM 1 TO Z - 1 DO
+         M3(3, CONT):=V3(CONT);
+     END;
+
+
+END;
+
+FAZ_MATRIZ_CORTANTE()
+BEGIN
+LOCAL CONT;
+      FOR CONT FROM 1 TO Z - 1 DO
+          M3(1, CONT):= M2(1, CONT) /2;
+          M3(2, CONT):= M2(2, CONT);
+       END;
+
+END;
+
+FAZ_MATRIZ_MOMENTO_FLETOR()
+BEGIN
+LOCAL CONT;
+      FOR CONT FROM 1 TO Z - 1 DO
+          M4(1, CONT):= M3(1, CONT) /3;
+          M4(2, CONT):= M3(2, CONT) /2;
+          M4(3, CONT):= M3(3, CONT);
+       END;
+END;
+
+FAZ_VETOR_MOMENTO_FLETOR()
+BEGIN
+V5(1):=-1 * V4(1);
+V7(1):=0;
+LOCAL CONT, TAMANHO;
+     FOR CONT FROM 2 TO Z DO
+        TAMANHO:=V1(CONT) - V1(CONT - 1); 
+        V5(CONT):= V5(CONT - 1) - V4(CONT) + (M4(1,CONT - 1)*TAMANHO^3) + (M4(2,CONT - 1)*TAMANHO^2) + (M4(3, CONT - 1)* TAMANHO);
+        V7(CONT):= V5(CONT) + V4(CONT);
+       END;
+     FOR CONT FROM 1 TO Z - 1 DO
+         M4(4, CONT):=V5(CONT);
+     END;
+
+
+END;
+
+FAZ_MATRIZ_M5()
+BEGIN
+             
+    LOCAL CONT, TAM, CONT1:=1, CONT2:=1, CONT3, CONTADOR;
+    LOCAL AXC, BXC,CXC, X;
+    LOCAL AXM, BXM, CXM, DXM, SOMA, SOMATORIO;
+    LOCAL VETOR_AUX1:=[0],VETOR_AUX2:=[0],VETOR_AUX3:=[0],VETOR_AUX4:=[0];
+    FOR CONT FROM 1 TO Z - 1 DO
+      VETOR_AUX1(CONT):=0; VETOR_AUX2(CONT):=0; VETOR_AUX3(CONT):=0; VETOR_AUX4(CONT):=0; 
+    END;
+
+
+     TAM:= 3 * Z - 1;
+     REDIM(M5,{1,1});
+     M5(1,1):=0;
+     REDIM(M5,{4,TAM});
+     FOR CONT FROM 1 TO TAM STEP 3 DO
+         M5(1, CONT):= V1(CONT1);
+         M5(2, CONT):= V6(CONT1);
+         CONT1:= CONT1 + 1; 
+     END;
+     FOR CONT FROM 2 TO TAM STEP 3 DO
+         M5(1, CONT):= V1(CONT2);
+         M5(2, CONT):= V3(CONT2);
+         CONT2:= CONT2 + 1;
+     END;
+     CONT1:=1; CONT2:=1;
+         FOR CONT FROM 1 TO TAM STEP 3 DO
+         M5(3, CONT):= V1(CONT1);
+         M5(4, CONT):= V7(CONT1);
+         CONT1:= CONT1 + 1; 
+     END;
+     FOR CONT FROM 2 TO TAM STEP 3 DO
+         M5(3, CONT):= V1(CONT2);
+         M5(4, CONT):= V5(CONT2);
+         CONT2:= CONT2 + 1;
+     END;
+     CONT3:=0;
+     FOR CONT FROM 1 TO Z - 1 DO
+     CONT3:= CONT3 + 3;
+             IF V3(CONT) > 0  AND V6(CONT + 1) < 0 THEN
+                 AXM:= M4(1,CONT);
+                 BXM:= M4(2,CONT);
+                 CXM:= M4(3,CONT);
+                 DXM:= M4(4,CONT);
+                 AXC:= M3(1, CONT);
+                 BXC:= M3(2, CONT);
+                 CXC:= M3(3, CONT);
+                 X:=0;
+                 SOMA:= (V1(CONT + 1) - V1(CONT)) / 1000;
+                 SOMATORIO:=0; CONT2:= 1;
+                 FOR CONTADOR FROM 1 TO 1000 DO
+                     SOMATORIO:= SOMATORIO + SOMA;
+                     CONT1:= (AXC * (SOMATORIO^2))+ (BXC * SOMATORIO) +  CXC; 
+                    IF ABS(CONT1) < ABS(CONT2) THEN
+                       CONT2:= CONT1;
+                       X:= SOMATORIO; 
+                    END;
+          
+                 END;
+             M5(3, CONT3):= X + V1(CONT);
+             M5(4, CONT3):= (AXM * (X^3)) + (BXM * (X^2)) + (CXM* X) + DXM;
+             END;
+             IF V3(CONT) < 0 AND V6(CONT + 1) >0 THEN
+                                   AXM:= M4(1,CONT);
+                 BXM:= M4(2,CONT);
+                 CXM:= M4(3,CONT);
+                 DXM:= M4(4,CONT);
+                 AXC:= M3(1, CONT);
+                 BXC:= M3(2, CONT);
+                 CXC:= M3(3, CONT);
+                 X:=0;
+                 SOMA:= (V1(CONT + 1) - V1(CONT)) / 1000;
+                 SOMATORIO:=0; CONT2:= 1;
+                 FOR CONTADOR FROM 1 TO 1000 DO
+                     SOMATORIO:= SOMATORIO + SOMA;
+                     CONT1:= (AXC * (SOMATORIO^2))+ (BXC * SOMATORIO) +  CXC; 
+                    IF ABS(CONT1) < ABS(CONT2) THEN
+                       CONT2:= CONT1;
+                       X:= SOMATORIO; 
+                    END;
+          
+                 END;
+             M5(1, CONT3):= X + V1(CONT);
+             M5(3, CONT3):= X + V1(CONT);
+             M5(4, CONT3):= (AXM * (X^3)) + (BXM * (X^2)) + (CXM* X) + DXM;
+             END;
+             
+     END;
+END;
+
+DIVIDE_CARGA(VALOR,MAIOR_V_P,MENOR_V_P,TOTAL)
+BEGIN
+LOCAL X_P;
+X_P:=((VALOR*(MAIOR_V_P - MENOR_V_P))/TOTAL) + MENOR_V_P;
+RETURN FLOOR(X_P);
+END;
+
+MAIOR_NO_VETOR()
+BEGIN
+LOCAL MAIOR:=0, CONT;
+FOR CONT FROM 1 TO I DO
+   IF ABS(M1(4,CONT)) > MAIOR THEN
+     MAIOR:=ABS(M1(4,CONT)); 
+   END;
+END;
+FOR CONT FROM 1 TO 2*H DO
+   IF ABS(M1(8,CONT)) > MAIOR THEN
+    MAIOR:= ABS(M1(8, CONT));
+   END;
+
+END;
+RETURN MAIOR;
+END;
+
+EXPORT DIAGRAMA_DA_VIGA(TIPO, POSICAO)
+BEGIN
+LOCAL CONT, CONT1, CONT2, CONT3,MSG:=" ";
+LOCAL X1, Y1, X2, Y2;
+LOCAL TAM, X_CD, Y_CD, MSG2:="";
+RECT();
+    IF TIPO == 0 THEN
+    LINE_P(20,160,300,160,RGB(0,255,255));
+    END;
+    RECT_P(0,0,320,20,RGB(0,0,0),RGB(0,0,255));
+    RECT_P(0,220,320,240,RGB(0,0,0),RGB(0,0,255));
+       IF TIPO == 0 THEN
+              TEXTOUT_P("# VIGA #",130,0,4,RGB(255,255,255));
+       ELSE
+              MSG2:= "SEÇÃO N° " + POSICAO;
+              TEXTOUT_P(MSG2,100,0,4,RGB(255,255,255));  
+       END;
+    TEXTOUT_P("PRESSIONE UMA TECLA PARA CONTINUAR",55,225,2,RGB(255,255,255)); 
+    Y:=130;
+    RECT_P(20,140,300,142,RGB(0,0,0),RGB(0,0,0));
+IF TIPO == 0 THEN
+   FOR CONT FROM 1 TO Z DO
+       X1:= DIVIDE_CARGA(V1(CONT),300,20,G);
+       LINE_P(X1,155,X1,165,RGB(0,255,255));
+       MSG:= "" + V1(CONT);
+       TEXTOUT_P(MSG,X1 - 3,165,2); 
+   END; 
+END;
+
+   IF K == 1 THEN
+      X1:= DIVIDE_CARGA(M1(1,1),300,20,G);
+      X2:= DIVIDE_CARGA(M1(1,2),300,20,G);
+      TEXTOUT_P("Δ",X1 - 3,138,4);
+      TEXTOUT_P("▂",X1 - 3,140,4);
+      TEXTOUT_P("Δ",X2 - 3,138,4);
+      TEXTOUT_P("▂",X2 - 3,140,4); 
+    END;
+    IF K == 2 THEN
+      RECT_P(15,110,20,160,RGB(0,0,0),RGB(0,0,0)); 
+    END;
+    IF K == 3 THEN
+      RECT_P(300,110,305,160,RGB(0,0,0),RGB(0,0,0));
+    END;
+
+    
+    TAM:=MAIOR_NO_VETOR();
+    FOR CONT FROM 1 TO I DO
+        X1:= DIVIDE_CARGA(M1(3,CONT),300,20,G);
+        Y1:= DIVIDE_CARGA(ABS(M1(4,CONT)),80,140,TAM);
+ 
+        IF M1(4,CONT) < 0 THEN
+              MSG:="" + M1(4,CONT);
+              LINE_P(X1,Y1,X1,140,RGB(255,0,0));
+              TEXTOUT_P(MSG,X1 - 5,Y1 - 10,2,RGB(255,0,0));
+              TEXTOUT_P("∇",X1 - 5,133,2,RGB(255,0,0));
+        ELSE
+              MSG:="+" + M1(4,CONT);
+              LINE_P(X1,Y1,X1,140,RGB(0,0,255));
+              TEXTOUT_P(MSG,X1 - 5,Y1 - 10,2,RGB(0,0,255));
+              TEXTOUT_P("Δ",X1 - 3,Y1,2,RGB(0,0,255));
+        
+        END;
+    END;
+    LOCAL INICIO, FIM, DIVISAO, VALOR;
+    CONT2:=0;
+    FOR CONT FROM 1 TO H DO
+        CONT2:=CONT2 + 1;
+        INICIO:= DIVIDE_CARGA(ABS(M1(7, CONT2)),28,0,G);
+        X1:= (INICIO + 2)*10; 
+        Y1:= DIVIDE_CARGA(ABS(M1(8, CONT2)),80,140,TAM);
+        MSG:=""+M1(8, CONT2);
+        TEXTOUT_P(MSG,X1 - 5, Y1 - 10,2,RGB(128,128,255)); 
+        CONT2:=CONT2 + 1;
+        FIM:= DIVIDE_CARGA(ABS(M1(7, CONT2)),28,0,G);
+            IF FIM == INICIO THEN
+                  FIM:= FIM +1;
+            END;
+        Y2:=DIVIDE_CARGA(ABS(M1(8, CONT2)),80,140,TAM);
+        X2:= (FIM + 2)*10; 
+        LINE_P(X1,Y1,X2,Y2,RGB(128,128,255));
+        MSG:=""+M1(8, CONT2);
+        TEXTOUT_P(MSG,X2 - 5, Y2 - 10,2,RGB(128,128,255));
+        FOR CONT3 FROM INICIO + 2 TO FIM +2 DO
+            X_CD:= CONT3 * 10;
+            Y_CD:= Y1 + (((X_CD - X1)*(Y2 - Y1))/(X2 - X1));
+            LINE_P(X_CD,140,X_CD,Y_CD,RGB(128,128,255));
+              IF M1(8, CONT2) > 0 THEN
+                  TEXTOUT_P("Δ",X_CD - 3,Y_CD,2,RGB(0,0,255)); 
+               ELSE
+                  TEXTOUT_P("∇",X_CD - 5,133,2,RGB(255,0,0)); 
+               END;
+        END; 
+    END;
+     FOR CONT FROM 1 TO J DO
+        X1:= DIVIDE_CARGA(M1(5,CONT),300,20,G);
+        IF M1(6,CONT) < 0 THEN
+              MSG:="" + -1*M1(6,CONT);
+              TEXTOUT_P(MSG,X1 - 5,122,2,RGB(0,255,0));
+              TEXTOUT_P("↻",X1 - 7,130,6,RGB(0,255,0));
+        ELSE
+              MSG:="+" + M1(6,CONT);
+              TEXTOUT_P(MSG,X1 - 5,122,2,RGB(0,255,0));
+              TEXTOUT_P("↺",X1 - 7,130,6,RGB(0,255,0));
+        
+        END;
+    END;
+    IF TIPO ≠ 0 THEN
+       CONT:= (V1(POSICAO +1) + V1(POSICAO))/2;
+       X1:= DIVIDE_CARGA(CONT,300,20,G);
+       RECT_P(X1,30,320,220,RGB(255,255,255));
+       X1:= DIVIDE_CARGA(V1(POSICAO + 1),300,20,G);
+IF TIPO == 3 OR TIPO == 4 THEN
+       MSG:="" + V1(POSICAO +1);
+END;
+IF TIPO == 1 OR TIPO == 2 THEN
+       MSG:="" + (V1(POSICAO +1)-V1(POSICAO));
+END;
+
+       LINE_P(X1,155,X1,165,RGB(0,255,255));
+       TEXTOUT_P(MSG,X1 - 3,165,2); 
+       LINE_P(20,160,X1,160,RGB(0,255,255));      
+    END;
+     IF TIPO == 1 OR TIPO ==2 THEN
+       X1:= DIVIDE_CARGA(V1(POSICAO),300,20,G);
+       LINE_P(X1,155,X1,165,RGB(0,255,255));
+       MSG:= "0";
+       TEXTOUT_P(MSG,X1 - 3,165,2);
+       CONT:= (V1(POSICAO +1) + V1(POSICAO))/2; 
+       X1:= DIVIDE_CARGA(CONT,300,20,G);
+       LINE_P(X1,155,X1,165,RGB(0,255,255));
+       MSG:= "X";
+       TEXTOUT_P(MSG,X1 - 3,165,2);
+ END;
+       IF TIPO == 3 OR TIPO == 4 THEN
+          FOR CONT FROM 1 TO POSICAO DO
+              X1:= DIVIDE_CARGA(V1(CONT),300,20,G);
+              LINE_P(X1,155,X1,165,RGB(0,255,255));
+              MSG:= "" + V1(CONT);
+              TEXTOUT_P(MSG,X1 - 3,165,2); 
+          END; 
+          CONT:= (V1(POSICAO) + V1(POSICAO +1))/2; 
+          X1:= DIVIDE_CARGA(CONT,300,20,G);
+          LINE_P(X1,155,X1,165,RGB(0,255,255));
+          MSG:= "X";
+          TEXTOUT_P(MSG,X1 - 3,165,2);
+        END;
+        IF TIPO == 1 OR TIPO == 3 THEN
+            CONT:= (V1(POSICAO +1) + V1(POSICAO))/2;
+            X1:= DIVIDE_CARGA(CONT,300,20,G);
+            RECT_P(X1,80,X1+2,130,RGB(255,128,0));
+            TEXTOUT_P("V(x)",X1+2,70,4,RGB(255,128,0));
+            TEXTOUT_P("∇",X1-10,120,7,RGB(255,128,0));
+        END;
+        IF TIPO == 2 OR TIPO == 4 THEN
+            CONT:= (V1(POSICAO +1) + V1(POSICAO))/2;
+            X1:= DIVIDE_CARGA(CONT,300,20,G);
+            TEXTOUT_P("M(x)",X1+4,110,4,RGB(255,128,0));
+            TEXTOUT_P("↺",X1-10,125,7,RGB(255,128,0));            
+         END;
+   WAIT();   
+   
+END;
+
+EXPORT MAXIMO_CORTANTE_FLETOR(LINHA)
+BEGIN
+LOCAL MAXIMO:=0, CONT;
+
+      FOR CONT FROM 1 TO 3 * Z - 1 DO
+          IF ABS(M5(LINHA,CONT)) > MAXIMO THEN
+             MAXIMO:= ABS(M5(LINHA,CONT));
+          END;
+      END;
+
+RETURN MAXIMO;
+END;
+
+FAZ_GRAFICO_CORTANTE(VER_PONTO,PONTO)
+BEGIN
+LOCAL TAM_MAX,VALOR, DIVISOES, AUX;
+LOCAL CONT, CONT1, CONT2, CONT3;
+LOCAL MSG:="", MSG1:="", MSG2:="";
+LOCAL COR1:=200, COR2:=100, COR3:=0;
+LOCAL X,Y:=60, X1, Y1,X2,Y2, X_CD, Y_CD;
+LOCAL AXC, BXC, CXC;
+TAM_MAX:= MAXIMO_CORTANTE_FLETOR(2);
+RECT_P();    
+    LINE_P(20,200,300,200,RGB(0,255,255));
+    RECT_P(0,0,320,20,RGB(0,0,0),RGB(0,0,255)); 
+    RECT_P(0,220,320,240,RGB(0,0,0),RGB(0,0,255));
+    TEXTOUT_P("ESFORÇO CORTANTE",90,0,4,RGB(255,255,255));
+    TEXTOUT_P("PRESSIONE UMA TECLA PARA CONTINUAR",55,225,2,RGB(255,255,255)); 
+    LINE_P(20,110,300,110);
+    LINE_P(20,30,20,190);
+    VALOR:= TAM_MAX;
+    FOR CONT FROM 30 TO 190 STEP 10 DO
+        LINE_P(15,CONT,20,CONT);
+        MSG:="" + trunc(VALOR);
+        VALOR:= VALOR - TAM_MAX /8;
+        TEXTOUT_P(MSG,0,CONT - 3,1);
+    END;
+    IF VER_PONTO == 0  THEN
+      FOR CONT FROM 1 TO Z DO
+       X1:= DIVIDE_CARGA(V1(CONT),300,20,G);
+       LINE_P(X1,195,X1,205,RGB(0,255,255)); 
+       MSG:= "" + V1(CONT);
+       TEXTOUT_P(MSG,X1 - 3,205,2); 
+   END;
+       FOR CONT FROM 3 TO 3*Z -3 STEP 3 DO
+           IF M5(3, CONT) ≠ 0 THEN
+           X1:= DIVIDE_CARGA(M5(3, CONT),300,20,G);
+           LINE_P(X1,30,X1,205,RGB(0,255,255));
+           MSG:= "" + M5(3, CONT);
+           TEXTOUT_P(MSG,X1 - 3,205,2); 
+           END;
+
+        END; END;
+        IF VER_PONTO == 1 THEN
+           X1:= DIVIDE_CARGA(PONTO,300,20,G);
+           LINE_P(X1,30,X1,205,RGB(0,255,255));
+           MSG:= "" + PONTO;
+           TEXTOUT_P(MSG,X1 - 3,205,2);
+           TEXTOUT_P("0",20 - 3,205,2);
+           MSG:= "" + G;
+           TEXTOUT_P(MSG,300 - 3,205,2);
+        END;
+        FOR CONT FROM 1 TO Z - 1 DO
+            COR1:= COR1 + 100;
+            COR2:= COR2 + 100;
+            COR3:= COR3 + 100;
+            IF COR1 > 200  THEN
+              COR1:= 0; 
+            END;
+            IF COR2 > 200 THEN
+                COR2:=0;
+            END;
+            IF COR3 > 200 THEN
+                COR3:=0;
+            END;
+
+        X1:= DIVIDE_CARGA(V1(CONT),300,20,G);
+        X2:= DIVIDE_CARGA(V1(CONT + 1),300,20,G);
+        X_CD:=0;
+        DIVISOES:= (V1(CONT +1) - V1(CONT))/(X2 - X1);
+        AXC:=M3(1, CONT);
+        BXC:=M3(2, CONT);
+        CXC:=M3(3, CONT);
+            FOR X FROM X1 TO X2 DO
+            Y_CD:= (AXC * X_CD ^ 2) + (BXC * X_CD) + CXC;
+            IF Y_CD > 0 THEN
+            Y:= DIVIDE_CARGA(Y_CD,30, 110, TAM_MAX);
+            ELSE
+            Y:= DIVIDE_CARGA(ABS(Y_CD),190, 110, TAM_MAX);
+            END; 
+            
+               LINE_P(X,Y,X,110,RGB(COR1,COR2,COR3));
+               X_CD:= X_CD + DIVISOES;
+            END;
+             
+      END;
+  
+WAIT();
+
+END;
+
+FAZ_GRAFICO_FLETOR(VER_PONTO, PONTO)
+BEGIN
+LOCAL TAM_MAX,VALOR, DIVISOES, AUX;
+LOCAL CONT, CONT1, CONT2, CONT3;
+LOCAL MSG:="", MSG1:="", MSG2:="";
+LOCAL COR1:=200, COR2:=100, COR3:=0;
+LOCAL X,Y, X1, Y1,X2,Y2, X_CD, Y_CD;
+LOCAL AXM, BXM, CXM, DXM;
+TAM_MAX:= MAXIMO_CORTANTE_FLETOR(4);
+RECT_P();    
+    LINE_P(20,200,300,200,RGB(0,255,255));
+    RECT_P(0,0,320,20,RGB(0,0,0),RGB(0,0,255)); 
+    RECT_P(0,220,320,240,RGB(0,0,0),RGB(0,0,255));
+    TEXTOUT_P("MOMENTO FLETOR",100,0,4,RGB(255,255,255));
+    TEXTOUT_P("PRESSIONE UMA TECLA PARA CONTINUAR",55,225,2,RGB(255,255,255)); 
+    LINE_P(20,110,300,110);
+    LINE_P(20,30,20,190);
+    VALOR:= −1*TAM_MAX;
+    FOR CONT FROM 30 TO 190 STEP 10 DO
+        LINE_P(15,CONT,20,CONT);
+        MSG:="" + trunc(VALOR);
+        VALOR:= VALOR + TAM_MAX /8;
+        TEXTOUT_P(MSG,0,CONT - 3,1);
+    END;
+    IF VER_PONTO == 0 THEN
+       FOR CONT FROM 3 TO 3*Z -3 STEP 3 DO
+           IF M5(3, CONT) ≠ 0 THEN
+           X1:= DIVIDE_CARGA(M5(3, CONT),300,20,G);
+           LINE_P(X1,30,X1,205,RGB(0,255,255));
+           MSG:= "" + M5(3, CONT);
+           TEXTOUT_P(MSG,X1 - 3,205,2); 
+           END;
+      END; END;
+     IF VER_PONTO == 0 THEN  
+      FOR CONT FROM 1 TO Z DO
+       X1:= DIVIDE_CARGA(V1(CONT),300,20,G);
+       LINE_P(X1,195,X1,205,RGB(0,255,255));
+       MSG:= "" + V1(CONT);
+       TEXTOUT_P(MSG,X1 - 3,205,2); 
+   END; END;
+        IF VER_PONTO == 1 THEN
+           X1:= DIVIDE_CARGA(PONTO,300,20,G);
+           LINE_P(X1,30,X1,205,RGB(0,255,255));
+           MSG:= "" + PONTO;
+           TEXTOUT_P(MSG,X1 - 3,205,2);
+           TEXTOUT_P("0",20 - 3,205,2);
+           MSG:= "" + G;
+           TEXTOUT_P(MSG,300 - 3,205,2); 
+        END;
+
+        FOR CONT FROM 1 TO Z - 1 DO
+            COR1:= COR1 + 100;
+            COR2:= COR2 + 100;
+            COR3:= COR3 + 100;
+            IF COR1 > 200  THEN
+              COR1:= 0; 
+            END;
+            IF COR2 > 200 THEN
+                COR2:=0;
+            END;
+            IF COR3 > 200 THEN
+                COR3:=0;
+            END;
+
+        X1:= DIVIDE_CARGA(V1(CONT),300,20,G);
+        X2:= DIVIDE_CARGA(V1(CONT + 1),300,20,G);
+        X_CD:=0;
+        DIVISOES:= (V1(CONT +1) - V1(CONT))/(X2 - X1);
+        AXM:=M4(1, CONT);
+        BXM:=M4(2, CONT);
+        CXM:=M4(3, CONT);
+        DXM:=M4(4, CONT);
+            FOR X FROM X1 TO X2 DO
+            Y_CD:= (AXM * X_CD ^ 3) + (BXM * X_CD ^ 2) + (CXM *X_CD) + DXM;
+            IF Y_CD < 0 THEN
+            Y:= DIVIDE_CARGA(ABS(Y_CD),30, 110, TAM_MAX);
+            ELSE
+            Y:= DIVIDE_CARGA(Y_CD,190, 110, TAM_MAX);
+            END; 
+            
+               LINE_P(X,Y,X,110,RGB(COR1,COR2,COR3));
+               X_CD:= X_CD + DIVISOES;
+            END;
+             
+      END;
+   
+WAIT();
+END;
+
+VER_CONTAS_REACAO_DE_APOIO(UNIDADE1, UNIDADE2)
+BEGIN
+    LOCAL MSG:="", MSG1:="",MSG2:="", MSG3:="";
+    LOCAL CONT, CONT2:=0, FORCAS;
+IF H > 0 THEN
+    FORCAS:= MAKEMAT(0,2,2*H);
+END; 
+    LOCAL AUX, AUX2, NUMERO:=0;
+    PRINT();
+        PRINT("\nFazendo o Somatório das Forças no Eixo Y=0 Temos:\n+↥ ∑Fy = 0\n\n-V +∑FOÇAS APLICADAS + ∑FORÇAS DISTRIBUIDAS = 0\n"); 
+        FOR CONT FROM 1 TO 2*H STEP 2 DO
+             CONT2:= CONT2 +1;
+             PRINT("\nPara a Carga Distribuida N° "+CONT2+" Temos:");
+             IF M1(8, CONT) == M1(8, CONT +1) THEN
+               NUMERO:= NUMERO + 1;
+               AUX:= M1(8, CONT)*(M1(7, CONT +1) - M1(7, CONT)); 
+               FORCAS(2, NUMERO):=AUX;
+               PRINT("FORÇA N° "+CONT2+"= "+M1(8, CONT)+" * "+(M1(7,CONT + 1) - M1(7, CONT))+ " = "+AUX+" "+ UNIDADE1);
+               MSG2:= MSG2+ " + FORÇA N° "+CONT2;
+               AUX2:=((M1(7, CONT+1) - M1(7, CONT))/2) + M1(7, CONT);
+               FORCAS(1, NUMERO):=AUX2;
+               PRINT("Com Centroide em X= "+AUX2+" "+ UNIDADE2);
+               
+                   IF AUX > 0 THEN
+                    MSG3:= MSG3 + " +"+AUX; 
+                   ELSE
+                    MSG3:= MSG3 + " "+ AUX; 
+                   END;
+
+             ELSE
+                  IF M1(8, CONT) == 0  OR M1(8, CONT +1) == 0 THEN
+                     NUMERO:= NUMERO + 1;
+                     MSG2:= MSG2+ " + FORÇA N° "+CONT2;
+                     IF ABS(M1(8,CONT + 1)) > 0 THEN
+                         AUX:= (M1(8, CONT +1)*(M1(7, CONT +1) - M1(7, CONT)))/2;
+                         FORCAS(2,NUMERO):= AUX; 
+                         PRINT("FORÇA N° "+CONT2+"= ("+M1(8, CONT +1)+" * "+(M1(7,CONT + 1) - M1(7, CONT))+ ")/2 = "+AUX+" "+ UNIDADE1);
+                         AUX2:=((M1(7, CONT+1) - M1(7, CONT))*2/3) + M1(7, CONT);
+                         FORCAS(1, NUMERO):= AUX2;
+                         PRINT("Com Centroide em X= "+AUX2+" "+ UNIDADE2);
+                            IF AUX > 0 THEN
+                                MSG3:= MSG3 + " +"+AUX; 
+                            ELSE
+                                MSG3:= MSG3 + " "+ AUX; 
+                            END;   
+                      ELSE
+                          NUMERO:= NUMERO +1; 
+                          AUX:= (M1(8, CONT)*(M1(7, CONT +1) - M1(7, CONT)))/2;
+                          FORCAS(2, NUMERO):= AUX; 
+                          PRINT("FORÇA N° "+CONT2+"= ("+M1(8, CONT)+" * "+(M1(7,CONT + 1) - M1(7, CONT))+ ")/2 = "+AUX+" "+ UNIDADE1);
+                          AUX2:=((M1(7, CONT+1) - M1(7, CONT))/3) + M1(7, CONT);
+                          FORCAS(1, NUMERO):= AUX2;
+                          PRINT("Com Centroide em X= "+AUX2+" "+ UNIDADE2);
+                          IF AUX > 0 THEN
+                              MSG3:= MSG3 + " +"+AUX; 
+                          ELSE
+                             MSG3:= MSG3 + " "+ AUX; 
+                          END;  
+                      END; 
+                  ELSE
+                      MSG2:= MSG2+ " + FORÇA N° "+CONT2+" ⊿ ";
+                      MSG2:= MSG2+ " + FORÇA N° "+CONT2+" ▆ ";    
+                      PRINT("A Força N° "+ CONT2+" Foi Decomposta em Duas Forças.");
+                      PRINT("Força N° "+ CONT2+" ⊿ E A Força N° "+ CONT2+" ▆\n\n");
+                      IF ABS(M1(8,CONT + 1)) > ABS(M1(8, CONT)) THEN
+                           NUMERO:= NUMERO +1;
+                           AUX2:= (((M1(7,CONT +1) - M1(7,CONT))*2/3) + M1(7,CONT));
+                           FORCAS(1, NUMERO):= AUX2;
+                           AUX:= ((M1(8, CONT+1)-M1(8,CONT))*(M1(7,CONT+1)-M1(7,CONT)))/2;
+                           FORCAS(2, NUMERO):= AUX;
+                           IF AUX > 0 THEN
+                                MSG3:= MSG3 + " +"+AUX; 
+                            ELSE
+                                MSG3:= MSG3 + " "+ AUX; 
+                            END; 
+                           PRINT("Força N° "+CONT2+ " ⊿ = ("+M1(8,CONT +1)+" - "+M1(8, CONT)+") * ("+M1(7, CONT + 1)+" - "+M1(7, CONT)+") /2 = "+AUX+" "+UNIDADE1);
+                           PRINT("Com Centroide em X= "+AUX2+" "+ UNIDADE2+"\n");
+                           NUMERO:= NUMERO + 1;
+                           AUX2:= ((M1(7,CONT + 1) - M1(7,CONT))/2) + M1(7,CONT);
+                           FORCAS(1, NUMERO):= AUX2;
+                           AUX:= ((M1(8,CONT))*(M1(7,CONT+1)-M1(7,CONT)));
+                           FORCAS(2, NUMERO):= AUX;
+                           IF AUX > 0 THEN
+                                MSG3:= MSG3 + " +"+AUX; 
+                            ELSE
+                                MSG3:= MSG3 + " "+ AUX; 
+                            END; 
+                           PRINT("Força N° "+CONT2+ " ▆ = "+M1(8, CONT)+" * ("+M1(7, CONT + 1)+" - "+M1(7, CONT)+") = "+AUX+" "+UNIDADE1);
+                           PRINT("Com Centroide em X= "+AUX2+" "+ UNIDADE2+"\n");                           
+                      ELSE
+                           NUMERO:= NUMERO + 1;
+                           AUX2:= (((M1(7,CONT + 1) - M1(7, CONT))/3) + M1(7,CONT));
+                           FORCAS(1, NUMERO):= AUX2;
+                           AUX:= ((M1(8, CONT)-M1(8,CONT+1))*(M1(7,CONT+1)-M1(7,CONT)))/2;
+                           FORCAS(2, NUMERO):= AUX;
+                           IF AUX > 0 THEN
+                                MSG3:= MSG3 + " +"+AUX; 
+                            ELSE
+                                MSG3:= MSG3 + " "+ AUX; 
+                            END; 
+                           PRINT("Força N° "+CONT2+ " ⊿ = ("+M1(8,CONT)+" - "+M1(8, CONT + 1)+") * ("+M1(7, CONT + 1)+" - "+M1(7, CONT)+") /2 = "+AUX+" "+UNIDADE1);
+                           PRINT("Com Centroide em X= "+AUX2+" "+ UNIDADE2+"\n");
+                           NUMERO:= NUMERO + 1;
+                           AUX2:= ((M1(7,CONT + 1) - M1(7,CONT))/2) + M1(7,CONT);
+                           FORCAS(1, NUMERO):= AUX2;
+                           AUX:= ((M1(8,CONT + 1))*(M1(7,CONT+1)-M1(7,CONT)));
+                           FORCAS(2, NUMERO):= AUX;
+                            IF AUX > 0 THEN
+                                MSG3:= MSG3 + " +"+AUX; 
+                            ELSE
+                                MSG3:= MSG3 + " "+ AUX; 
+                            END; 
+                           PRINT("Força N° "+CONT2+ " ▆ = "+M1(8, CONT +1)+" * ("+M1(7, CONT + 1)+" - "+M1(7, CONT)+") = "+AUX+" "+UNIDADE1);
+                           PRINT("Com Centroide em X= "+AUX2+" "+ UNIDADE2+"\n"); 
+                      END;
+                END; 
+             END;
+        WAIT();
+        END;
+        FOR CONT FROM 1 TO I DO
+            IF M1(4,CONT) > 0 THEN
+             MSG1:= MSG1 + " +"+M1(4,CONT);
+            ELSE
+             MSG1:= MSG1 + " "+M1(4, CONT);
+            END;
+
+        END;
+        IF K==1 THEN
+
+            PRINT("\nR1 + R2"+MSG1+MSG2+" = 0\n");
+            PRINT("R1 + R2" + MSG1 + MSG3+ " = 0\n");
+            PRINT("R1 +R2 = "+(M1(2,1)+M1(2,2))+" "+UNIDADE1);
+            WAIT();
+            PRINT("\nFazendo o Somatorio dos Momentos no Primeiro Apoio Iguais a Zero Temos:\n+↺ ∑M("+M1(1,1)+") = 0\n\n");
+            
+            PRINT("(DISTANCIA * R2) + ∑ MOMENTOS APLICADOS +\n∑(DISTANCIA * FOÇAS APLICADAS)+\n∑(DISTANCIAS DO CENTROIDE * FORÇAS DISTRIBUIDAS) =0\n");
+            WAIT();
+
+           
+        END;
+        IF K == 2  OR K == 3THEN
+           PRINT("\nR1 + R2"+MSG1+MSG2+" = 0\n");
+            PRINT("R1" + MSG1 + MSG3+ " = 0\n");
+            PRINT("R1 = "+(M1(2,1)+M1(2,2))+" "+UNIDADE1);
+            WAIT();
+            PRINT("\nFazendo o Somatorio dos Momentos no Engaste Iguais a Zero Temos:\n+↺ ∑M("+M1(1,1)+") = 0\n");
+            PRINT("M + ∑MOMENTOS APLICADOS +\n∑(DISTANCIA * FOÇAS APLICADAS)+\n∑(DISTANCIAS DO CENTROIDE * FORÇAS DISTRIBUIDAS) = 0\n"); 
+            WAIT();
+        END;
+        MSG1:=""; MSG2:=""; MSG3:="";
+        FOR CONT FROM 1 TO J DO
+            IF M1(6,CONT) > 0 THEN
+             MSG1:= MSG1 + " +"+M1(6,CONT);
+            ELSE
+             MSG1:= MSG1 + " "+M1(6, CONT);
+            END;
+        END;
+        FOR CONT FROM 1 TO I DO
+            IF M1(4,CONT) > 0 THEN
+             MSG2:= MSG2 + " +\n{("+M1(3,CONT)+" - "+M1(1,1)+")"+"* +"+M1(4,CONT)+"}";
+            ELSE
+             MSG2:= MSG2 + " +\n{("+M1(3,CONT)+" - "+M1(1,1)+")"+"* "+M1(4,CONT)+"}"; 
+            END; 
+        END;
+        FOR CONT FROM 1 TO NUMERO  DO
+            IF FORCAS(2, CONT) > 0 THEN
+               MSG3:= MSG3 + " +\n{("+FORCAS(1,CONT)+" - "+M1(1,1)+")"+"* +"+FORCAS(2,CONT)+"}"; END;
+            IF FORCAS(2, CONT) < 0 THEN
+               MSG3:= MSG3 + " +\n{("+FORCAS(1,CONT)+" - "+M1(1,1)+")"+"* "+FORCAS(2,CONT)+"}"; 
+            END;
+        END;
+        IF K == 1 THEN
+           PRINT("\n("+M1(1,2)+" - "+M1(1,1)+")*R2"+ MSG1+MSG2+MSG3+" = 0");
+           PRINT("\n("+(M1(1,2) - M1(1,1))+")R2 = "+(M1(1,2) - M1(1,1))*M1(2,2));
+           PRINT("\nR2 = "+M1(2,2)+UNIDADE1);
+           PRINT("R1 = "+ (M1(2,1)+M1(2,2))+" - "+ M1(2,2));
+           PRINT("R1 = "+ M1(2,1)+UNIDADE1); 
+        END;
+        IF K == 2  OR K == 3 THEN
+           PRINT("\nM"+ MSG1+MSG2+MSG3+ " = 0");
+           
+           PRINT("M = "+ M1(2,3)+" "+UNIDADE1+" * "+UNIDADE2); 
+        END;
+ PRINT("\n\nPressinone Uma Tecla Para Continuar.");
+WAIT();     
+END;
+
+FAZ_VIGA()
+BEGIN
+LOCAL MATRIZ:= MAKEMAT(0, 8, 10);
+LOCAL DIAGRAMA;
+LOCAL MENUCHOOSE1;
+REPEAT 
+CHOOSE(MENUCHOOSE1,"CALCULO DAS REAÇÕES.","Dados Iniciais","Inserir Apoio","Inserir Carga Pontual","Inserir Momento","Inserir Carga Distribuida","Diagrama da Viga","Calcular","Voltar");
+
+IF MENUCHOOSE1 == 1 THEN 
+LOCAL VIGA_OK;
+REPEAT
+VIGA_OK:=1; 
+INPUT({{G,[0,1],{70,20,1}},{H,[1],{70,20,2}},{I,[1],{70,20,3}},{J,[1],{70,20,4}},{UNI2,{"KN-m","N-m","Kip-ft","lb-ft","Kip-in","lb-in"},{70,20,5}}},"DADOS INICIAIS" ,{"Tamanho da Viga                    :","Num de Cargas Distribuidas   :","Num de Cargas Pontuais        :","Num de Momentos Aplicados:","Unidade de Medida                :"},{"Tamanho Total da Viga.","Número de Cargas Distribuidas Quadradas ou Tringulares.","Número de Foças ou Cargas Pontuais.","Número de Momentos Aplicados.","Tipo de Unidade."}); 
+IF G<=0 THEN
+MSGBOX(" \nTAMANHO DA VIGA INVALIDO\n ");
+G:=0;
+VIGA_OK:=0;
+END;
+IF H>5  OR H<0 THEN
+MSGBOX(" \nNÚMERO DE CARGAS DISTRIBUIDAS INVALIDO\n ");
+H:=0;
+VIGA_OK:=0;
+END;
+IF I>10  OR I<0 THEN
+MSGBOX(" \nNÚMERO DE CARGAS PONTUAIS INVALIDO\n ");
+I:=0;
+VIGA_OK:=0;
+END;
+IF J>10  OR  J<0 THEN
+MSGBOX(" \nNÚMERO DE MOMENTOS INVALIDO\n ");
+J:=0;
+VIGA_OK:=0;
+END;
+UNTIL VIGA_OK == 1;
+END; 
+
+IF MENUCHOOSE1 == 2 THEN
+IF G==0 THEN
+MSGBOX(" \nTamanho da Viga Não Definido\n ");
+ELSE
+CHOOSE(K,"TIPO DE APOIO","Viga Bi-Apoiada","Viga Com Engaste no Inicio", "Viga Com Engaste no Final");
+IF K==1 THEN
+LOCAL APOIO_OK;
+REPEAT
+APOIO_OK:=1;
+INPUT({{MATRIZ(1,1),[0,1],{50,20,1}},{MATRIZ(1,2),[0,1],{50,20,2}}},"APOIOS",{"Posição do 1° Apoio:","Posição do 2° Apoio:"},{"Posição do Rolete ou Pino","Posição do Rolete ou Pino"}); 
+IF MATRIZ(1,1)==MATRIZ(1,2) THEN
+MSGBOX(" \nValores Iguais\n ");
+MATRIZ(1,1):=0; MATRIZ(1,2):=0;
+APOIO_OK:=0;
+END;
+IF MATRIZ(1,1)<0  OR MATRIZ(1,1)>G THEN
+MSGBOX(" \nVocê Digitou Um Valor Invalido Para Apoio N° 1\n ");
+APOIO_OK:=0;
+MATRIZ(1,1):=0;
+END;
+IF MATRIZ(1,2)<0  OR MATRIZ(1,2)>G THEN
+MSGBOX(" \nVocê Digitou Um Valor Invalido Para Apoio N° 2\n ");
+APOIO_OK:=0;
+MATRIZ(1,2):=0;
+END;
+UNTIL APOIO_OK==1;
+ORGANIZA_FORÇA_MOMENTO(MATRIZ,2,1);
+END;
+MSGBOX(" \nApoio Inserido Corretamente.\n ");
+END;
+END;
+
+IF MENUCHOOSE1 == 3 THEN 
+IF G==0 THEN
+MSGBOX(" \nTamanho da Viga Não Definido\n ");
+ELSE
+LOCAL CARGA_OK, CONTADOR;
+LOCAL MSG1;
+CONTADOR:=1;
+IF I==0 THEN
+MSGBOX(" \nNão Há Cargas a Serem Calculadas.\n ");
+ELSE
+MSGBOX("Cargas Para Cima Tem Valor +\n\nCargas Para Baixo Tem Valor -");
+END;
+WHILE CONTADOR <= I DO
+REPEAT
+CARGA_OK:=1;
+MSG1:="CARGA N° "+CONTADOR;
+MSGBOX(" \n"+MSG1+"\n ");
+INPUT({{MATRIZ(3,CONTADOR),[0,1],{50,20,1}},{MATRIZ(4,CONTADOR),[0,1],{50,20,2}}},"CARGA LOCALIZADA",{"Posição na Viga:","Força N° "+CONTADOR+"       :"},{"Posição da Carga na Viga.","Força Concentrada."});
+IF MATRIZ(4,CONTADOR) == 0 THEN
+MSGBOX(" \nCarga Sem Valor.\n ");
+CARGA_OK:=0;
+END;
+IF MATRIZ(3,CONTADOR) <0  OR MATRIZ(3,CONTADOR) > G THEN
+MSGBOX(" \nLocal da Carga Não Existe.\n ");
+CARGA_OK:=0;
+MATRIZ(3,CONTADOR):=0;
+END;
+UNTIL CARGA_OK == 1;
+CONTADOR:= CONTADOR +1; 
+END;
+ORGANIZA_FORÇA_MOMENTO(MATRIZ,I,3);
+END;
+END;
+
+IF MENUCHOOSE1 == 4 THEN
+IF G==0 THEN
+MSGBOX(" \nTamanho da Viga Não Definido\n ");
+ELSE 
+LOCAL MOMENTO_OK, CONTADOR;
+LOCAL MSG1;
+CONTADOR:=1;
+IF J==0 THEN
+MSGBOX(" \nNão Há Momentos a Serem Calculados.\n ");
+ELSE
+MSGBOX("Momentos em Sentido Anti-horário Tem Valor +\n\nMomnetos em Sentido Horário Tem Valor -");
+END;
+WHILE CONTADOR <= J DO
+REPEAT
+MOMENTO_OK:=1;
+MSG1:="MOMENTO N° "+CONTADOR;
+MSGBOX(" \n"+MSG1+"\n ");
+INPUT({{MATRIZ(5,CONTADOR),[0,1],{50,20,1}},{MATRIZ(6,CONTADOR),[0,1],{50,20,2}}},"MOMENTO",{"Posição na Viga:","Momento N° "+CONTADOR+"  :"},{"Posição do Momento na Viga.","Momento."});
+IF MATRIZ(6,CONTADOR) == 0 THEN
+MSGBOX(" \nMomento Sem Valor.\n ");
+MOMENTO_OK:=0;
+END;
+IF MATRIZ(5,CONTADOR) <0  OR MATRIZ(5,CONTADOR) > G THEN
+MSGBOX(" \nLocal do Momento Não Existe.\n ");
+MOMENTO_OK:=0;
+MATRIZ(5,CONTADOR):=0;
+END;
+UNTIL MOMENTO_OK == 1;
+CONTADOR:= CONTADOR +1; 
+END;
+ORGANIZA_FORÇA_MOMENTO(MATRIZ,J,5);
+END;
+END;
+
+IF MENUCHOOSE1 == 5 THEN
+IF G==0 THEN
+MSGBOX(" \nTamanho da Viga Não Definido\n ");
+ELSE
+   LOCAL POSICAO_OK, CARGA_OK, CONTADOR1:=1,CONTADOR2:=2;
+   LOCAL MSG1, MSG2, MSG3, CONTADOR:=1;
+   IF H==0 THEN
+      MSGBOX(" \nNão Há Cargas Distribuidas.\n ");
+   ELSE
+      MSGBOX("Cargas Para Cima Tem Valor +\n\nCargas Para Baixo Tem Valor -");
+      MSGBOX(" \nDigite As cotas das Cargas em Valor Crescente da Esquerda Para a Direita\n ");
+   END;
+   WHILE CONTADOR <=H  DO
+      MSG1:="CARGA DISTRIBUIDA N° " +CONTADOR;
+      MSG2:="Posição Inial da Carga N°"+CONTADOR;
+      REPEAT
+         CARGA_OK:=1; 
+         REPEAT 
+           POSICAO_OK:=1;
+           MSGBOX(" \n"+MSG1+"\n "); 
+           INPUT({{M1(7,CONTADOR1),[0,1],{50,20,1}},{M1(7,CONTADOR2),[0,1],{50,20,2}},{M1(8,CONTADOR1),[0,1],{50,20,3}},{M1(8,CONTADOR2),[0,1],{50,20,4}}},MSG1,{"Posição Inicial: ","Posição Final: ","Valor Inicial: ","Valor Final: "},{"Posição Inicial da Carga N° "+CONTADOR,"Posição Final da Carga N°  "+CONTADOR,"Valor Inicial da Carga N° "+CONTADOR,"Valor Final da Carga N° "+CONTADOR}); 
+           IF CONTADOR == 1 THEN
+              IF M1(7,1) < 0  OR M1(7,1) >= G THEN
+                 MSGBOX(" \nA POSIÇÃO INICIAL DA CARGA É INVALIDA\n "); 
+                 POSICAO_OK:=0;
+                 M1(7,1):=0;   
+              END;
+              IF M1(7,2) <= M1(7,1)  OR M1(7,2) > G THEN
+                 MSGBOX(" \nA POSIÇÃO FINAL DA CARGA É INVALIDA\n "); 
+                 POSICAO_OK:=0;
+                 M1(7,2):=0;  
+              END;
+           ELSE
+              IF M1(7,CONTADOR1) < M1(7,CONTADOR2 - 2)  OR M1(7, CONTADOR1) >= G THEN
+                 MSGBOX(" \nA POSIÇÃO INICIAL DA CARGA É INVALIDA\n "); 
+                 POSICAO_OK:=0;
+                 M1(7,CONTADOR1):=0;   
+              END;
+              IF M1(7,CONTADOR2) <= M1(7,CONTADOR1)  OR M1(7,CONTADOR2) > G THEN
+                 MSGBOX(" \nA POSIÇÃO FINAL DA CARGA É INVALIDA\n "); 
+                 POSICAO_OK:=0;
+                 M1(7,CONTADOR2):=0;
+              END;
+           END;
+         UNTIL POSICAO_OK == 1;
+      IF M1(8,CONTADOR1)==0  AND M1(8,CONTADOR2)==0 THEN 
+         MSGBOX(" \nA Carga Inicial e Final Não Podem Ser Ambas Nulas\n ");
+         CARGA_OK:=0;
+      END;
+      UNTIL CARGA_OK == 1;
+   CONTADOR:= CONTADOR + 1;
+   CONTADOR1:= CONTADOR1 + 2;
+   CONTADOR2:= CONTADOR2 + 2; 
+   END;
+
+END;
+END;
+
+IF MENUCHOOSE1 == 6 THEN
+MENUCHOOSE1:=7;
+DIAGRAMA:=1; 
+END;
+
+IF MENUCHOOSE1 == 7 THEN
+IF G==0 THEN
+MSGBOX(" \nTamanho da Viga Não Definido\n ");
+ELSE
+FAZ_VETOR();
+ORGANIZA_VETOR(V1);
+LOCAL SOMA_FORCAS:=0, SOMA_MOMENTOS:=0, CONT:=1, CONT2:=1;
+LOCAL FORCA, MOMENTO;
+LOCAL DISTANCIA;
+   IF K==3 THEN
+    M1(1,1):=G; M1(1,3):=G;
+   END;
+   
+   FOR CONT FROM 1 TO I DO
+      SOMA_FORCAS:=SOMA_FORCAS + M1(4,CONT);
+      DISTANCIA:=M1(3,CONT) - M1(1,1);
+      MOMENTO:= M1(4,CONT) * DISTANCIA;
+      SOMA_MOMENTOS:= SOMA_MOMENTOS + MOMENTO; 
+   END;
+   FOR CONT FROM 1 TO J DO
+       SOMA_MOMENTOS:=SOMA_MOMENTOS + M1(6,CONT);
+   END;
+   
+   CONT:=1; CONT2:=1;
+
+   WHILE CONT <= H DO
+      FORCA:=((M1(8,CONT2)+M1(8,CONT2 + 1))/2)*(M1(7,CONT2 + 1)-M1(7,CONT2)); 
+      SOMA_FORCAS:= SOMA_FORCAS + FORCA;
+      CONT2:= CONT2 + 2;
+      CONT:= CONT+1;
+   END;
+//Fazendo o Somatorio dos Momentos em Torno do Primeiro Apoio. 
+   
+CONT:=1; CONT2:=1;
+   
+      WHILE CONT <= H DO
+           IF ABS(M1(8,CONT2 + 1)) >= ABS(M1(8, CONT2)) THEN
+             DISTANCIA:= (((M1(7,CONT2 +1) - M1(7,CONT2))*2/3) + M1(7,CONT2)) - M1(1,1);   //DAR UMA OLHADA
+             FORCA:=(M1(8,CONT2 +1) - M1(8,CONT2))*(M1(7,CONT2 +1)- M1(7,CONT2))/2;
+             MOMENTO:=FORCA*DISTANCIA;
+             SOMA_MOMENTOS:=SOMA_MOMENTOS + MOMENTO;
+             DISTANCIA:= (((M1(7,CONT2 +1) - M1(7,CONT2))/2) + M1(7,CONT2)) - M1(1,1);
+             FORCA:=M1(8,CONT2)*(M1(7,CONT2 +1)- M1(7,CONT2));
+             MOMENTO:=FORCA*DISTANCIA;
+             SOMA_MOMENTOS:=SOMA_MOMENTOS + MOMENTO; 
+           ELSE
+             DISTANCIA:= (((M1(7,CONT2 + 1) - M1(7,CONT2))/3) + M1(7,CONT2)) - M1(1,1);  //DAR UMA OLHADA
+             FORCA:=(M1(8,CONT2) - M1(8,CONT2 + 1))*(M1(7,CONT2 +1)- M1(7,CONT2))/2;
+             MOMENTO:=FORCA*DISTANCIA;
+             SOMA_MOMENTOS:=SOMA_MOMENTOS + MOMENTO;
+             DISTANCIA:= (((M1(7,CONT2 +1) - M1(7,CONT2))/2) + M1(7,CONT2)) - M1(1,1);
+             FORCA:=M1(8,CONT2 + 1)*(M1(7,CONT2 +1)- M1(7,CONT2));
+             MOMENTO:=FORCA*DISTANCIA;
+             SOMA_MOMENTOS:=SOMA_MOMENTOS + MOMENTO;
+           END;
+
+      CONT2:= CONT2 + 2;
+      CONT:= CONT+1;
+   END;
+   IF K==1 THEN 
+      DISTANCIA:=M1(1,2) - M1(1,1);
+      M1(2,2):= (-1* SOMA_MOMENTOS) / DISTANCIA;
+      M1(2,1):= (-1 * SOMA_FORCAS) - M1(2,2); 
+   END;
+   IF K == 2  OR K== 3THEN
+     M1(2,1):= SOMA_FORCAS  * -1;
+     M1(2,3):= -1 * SOMA_MOMENTOS; 
+   END;
+FAZ_VETOR2();
+             
+//FAZENDO A MATRIZ FORÇA
+   IF H>0 THEN
+       FAZ_MATRIZ_FORCA();
+   END; 
+       FAZ_MATRIZ_CORTANTE();       
+       FAZ_VETOR_CORTANTE();
+       FAZ_VETOR_MOMENTO_APLICADO();  
+       FAZ_MATRIZ_MOMENTO_FLETOR();
+       FAZ_VETOR_MOMENTO_FLETOR(); 
+       FAZ_MATRIZ_M5();
+       
+IF DIAGRAMA == 1 THEN
+DIAGRAMA_DA_VIGA(0, 0); DIAGRAMA:= 0;
+ELSE
+MSGBOX(" \nCalculos Concluidos.\n ");
+END;
+
+END;
+END;
+
+UNTIL MENUCHOOSE1 == 8;
+END;
+
+
+FAZ_CORTANTE_FLETOR_CORTES(UNIDADE1, UNIDADE2, TIPO)
+BEGIN
+    LOCAL AXF, BXF, CENTRO, SOMA_FORCAS; 
+    LOCAL AXC, BXC, CXC, AUX, AUX2, DXM;
+    LOCAL CONT1, CONT2, CONT3, CONT;
+    LOCAL MSG1:="", MSG2:="",MSG3:="", MSG4:="";
+    LOCAL MSG5:="", MSG6:="", MSG7:="", MSG8:="";
+    LOCAL MSG3AJUS:="", MSG1AJUS:= "", MSG4AJUS:="";
+    LOCAL MSGF:="", SF, SM, SMX, SMXX, SMXXX;
+    FOR CONT1 FROM 1 TO Z - 1 DO
+       DIAGRAMA_DA_VIGA(TIPO, CONT1);
+       PRINT();
+       AXF:= M2(1, CONT1);
+       BXF:= M2(2, CONT1);
+       CXC:= M3(3, CONT1);
+       DXM:= M4(4, CONT1);
+       MSG2:=""; MSG3:="";
+       MSG3AJUS:=""; SF:=0; SM:=0; SMX:=0; SMXX:=0; SMXXX:=0;
+       PRINT("\n\tPara a Seção N° "+CONT1+"\n"+"Que se Inicia em X= "+V1(CONT1)+" "+UNIDADE2+" e Finaliza em X= "+V1(CONT1 +1)+" "+UNIDADE2+", Temos:\n");
+       MSG5:= "\nEntão, Para x de "+V1(CONT1)+" "+UNIDADE2+" Até "+V1(CONT1 +1)+" "+UNIDADE2+" Temos,";
+                FOR CONT FROM 1 TO 2*H STEP 2 DO
+                   IF V1(CONT1) >= M1(7, CONT +1) THEN
+                      PRINT("\nPara a Carga Distribuida N° "+((CONT +1)/2)+" Temos:");
+                      IF M1(8, CONT) == M1(8, CONT +1) THEN
+                         AUX:= M1(8, CONT)*(M1(7, CONT +1) - M1(7, CONT));
+                         SF:= SF +AUX;
+                         PRINT("FORÇA N° "+((CONT +1) / 2)+"= "+M1(8, CONT)+" * "+(M1(7,CONT + 1) - M1(7, CONT))+ " = "+ROUND(AUX,5)+" "+UNIDADE1);
+                         IF TIPO == 4 THEN
+                             AUX2:=((M1(7, CONT+1) - M1(7, CONT))/2) + M1(7, CONT);
+                             SM:= SM - (AUX * AUX2);
+                             SMX:=SMX + AUX;
+                             PRINT("Com Centroide em X= "+AUX2+" "+ UNIDADE2);   
+                         END;
+                         IF TIPO == 3 THEN
+                             MSG2:= MSG2 + " + FORÇA N° "+((CONT +1) / 2);
+                         END;
+                         IF TIPO == 4 THEN
+                             MSG2:= MSG2 + " +\n { FORÇA N° "+((CONT +1) / 2)+" * (X - CENTROIDE) }";
+                             MSG3:= MSG3 + " +\n { ("+ROUND(AUX,5)+") * (X - "+ROUND(AUX2,5)+") }";
+                             MSG3AJUS:= MSG3AJUS + " +\n ("+ROUND(AUX,5)+")X + ("+ROUND((-1*AUX * AUX2),5)+")";
+                         END;
+                         IF TIPO == 3 THEN
+                            IF AUX > 0 THEN
+                                MSG3:= MSG3 + " +"+ROUND(AUX,5);
+                            ELSE
+                                MSG3:= MSG3 + " "+ ROUND(AUX,5); 
+                            END;
+                         END;
+                      ELSE
+                      IF M1(8, CONT) == 0  OR M1(8, CONT +1) == 0 THEN
+                         IF TIPO == 3 THEN
+                             MSG2:= MSG2 + " + FORÇA N° "+((CONT +1) / 2);
+                         END;
+                         IF TIPO == 4 THEN
+                             MSG2:= MSG2 + " +\n { FORÇA N° "+((CONT +1) / 2)+" * (X - CENTROIDE) }";
+                         END;
+                         IF ABS(M1(8, CONT +1)) > ABS(M1(8, CONT)) THEN 
+                             AUX:= (M1(8, CONT +1)*(M1(7, CONT +1) - M1(7, CONT)))/2;
+                             AUX2:=((M1(7, CONT+1) - M1(7, CONT))*2/3) + M1(7, CONT);
+                             PRINT("FORÇA N° "+((CONT +1)/2)+"= ("+M1(8, CONT +1)+" * "+(M1(7,CONT + 1) - M1(7, CONT))+ ")/2 = "+ROUND(AUX,5)+" "+ UNIDADE1);
+                         ELSE
+                             AUX:= (M1(8, CONT)*(M1(7, CONT +1) - M1(7, CONT)))/2;
+                             AUX2:=((M1(7, CONT+1) - M1(7, CONT))/3) + M1(7, CONT);
+                             PRINT("FORÇA N° "+((CONT +1)/2)+"= ("+M1(8, CONT)+" * "+(M1(7,CONT + 1) - M1(7, CONT))+ ")/2 = "+ROUND(AUX,5)+" "+ UNIDADE1);
+                         END;
+                         SF:= SF +AUX;
+                         IF TIPO == 4 THEN
+                             SM:= SM - (AUX * AUX2);
+                             SMX:=SMX + AUX;
+                             PRINT("Com Centroide em X= "+AUX2+" "+ UNIDADE2);
+                             MSG3:= MSG3 + " +\n { ("+ROUND(AUX,5)+") * (X - "+ROUND(AUX2,5)+") }";
+                             MSG3AJUS:= MSG3AJUS + " +\n ("+ROUND(AUX,5)+")X + ("+ROUND((-1*AUX * AUX2),5)+")";
+                         END;
+                         IF TIPO == 3 THEN
+                            IF AUX > 0 THEN
+                                MSG3:= MSG3 + " +"+ROUND(AUX,5);
+                            ELSE
+                                MSG3:= MSG3 + " "+ ROUND(AUX,5); 
+                            END;
+                         END;   
+                       ELSE
+                         IF TIPO == 3 THEN
+                             MSG2:= MSG2 + " + FORÇA N° "+((CONT +1) / 2)+" ⊿ ";
+                         END;
+                         IF TIPO == 4 THEN
+                             MSG2:= MSG2 + " +\n { FORÇA N° "+((CONT +1) / 2)+" ⊿ * (X - CENTROIDE) }";
+                         END;
+                         IF TIPO == 3 THEN
+                             MSG2:= MSG2 + " + FORÇA N° "+((CONT +1) / 2)+" ▆ ";
+                         END;
+                         IF TIPO == 4 THEN
+                             MSG2:= MSG2 + " +\n { FORÇA N° "+((CONT +1) / 2)+" ▆ * (X - CENTROIDE) }";
+                         END;    
+                         PRINT("A Força N° "+((CONT + 1) / 2)+" Foi Decomposta em Duas Forças.");
+                         PRINT("Força N° "+((CONT +1 ) / 2)+" ⊿ E A Força N° "+((CONT + 1) / 2)+" ▆\n\n");
+                         IF ABS(M1(8,CONT + 1)) > ABS(M1(8, CONT)) THEN
+                            AUX:= ((M1(8, CONT+1)-M1(8,CONT))*(M1(7,CONT+1)-M1(7,CONT)))/2;
+                            SF:= SF +AUX;
+                            PRINT("Força N° "+((CONT +1)/2)+ " ⊿ = ("+M1(8,CONT +1)+" - "+M1(8, CONT)+") * ("+M1(7, CONT + 1)+" - "+M1(7, CONT)+") /2 = "+ROUND(AUX,5)+" "+UNIDADE1);
+                            IF TIPO == 4 THEN
+                                AUX2:= (((M1(7,CONT +1) - M1(7,CONT))*2/3) + M1(7,CONT));
+                                SM:= SM - (AUX * AUX2);
+                                SMX:=SMX + AUX;
+                                PRINT("Com Centroide em X= "+AUX2+" "+ UNIDADE2);
+                                MSG3:= MSG3 + " +\n { ("+ROUND(AUX,5)+") * (X - "+ROUND(AUX2,5)+") }";
+                                MSG3AJUS:= MSG3AJUS + " +\n ("+ROUND(AUX,5)+")X + ("+ROUND((-1*AUX * AUX2),5)+")";
+                         END;
+                         IF TIPO == 3 THEN
+                            IF AUX > 0 THEN
+                                MSG3:= MSG3 + " +"+ROUND(AUX,5);
+                            ELSE
+                                MSG3:= MSG3 + " "+ ROUND(AUX,5); 
+                            END;
+                         END; 
+                            AUX:= ((M1(8,CONT))*(M1(7,CONT+1)-M1(7,CONT)));
+                            SF:= SF +AUX;
+                            PRINT("Força N° "+((CONT +1)/2)+ " ▆ = "+M1(8, CONT)+" * ("+M1(7, CONT + 1)+" - "+M1(7, CONT)+") = "+ROUND(AUX,5)+" "+UNIDADE1);
+                            IF TIPO == 4 THEN
+                                AUX2:= ((M1(7,CONT + 1) - M1(7,CONT))/2) + M1(7,CONT);
+                                SM:= SM - (AUX * AUX2);
+                                SMX:=SMX + AUX;
+                                PRINT("Com Centroide em X= "+AUX2+" "+ UNIDADE2);
+                                MSG3:= MSG3 + " +\n { ("+ROUND(AUX,5)+") * (X - "+ROUND(AUX2,5)+") }";
+                                MSG3AJUS:= MSG3AJUS + " +\n ("+ROUND(AUX,5)+")X + ("+ROUND((-1*AUX * AUX2),5)+")";
+                         END;
+                         IF TIPO == 3 THEN
+                            IF AUX > 0 THEN
+                                MSG3:= MSG3 + " +"+ROUND(AUX,5);
+                            ELSE
+                                MSG3:= MSG3 + " "+ ROUND(AUX,5); 
+                            END;
+                         END; 
+                         ELSE
+                            AUX:= ((M1(8, CONT)-M1(8,CONT+1))*(M1(7,CONT+1)-M1(7,CONT)))/2;
+                            SF:= SF +AUX;
+                            PRINT("Força N° "+((CONT +1)/2)+ " ⊿ = ("+M1(8,CONT)+" - "+M1(8, CONT + 1)+") * ("+M1(7, CONT + 1)+" - "+M1(7, CONT)+") /2 = "+ROUND(AUX,5)+" "+UNIDADE1);
+                            IF TIPO == 4 THEN
+                                AUX2:= (((M1(7,CONT + 1) - M1(7, CONT))/3) + M1(7,CONT));
+                                SM:= SM - (AUX * AUX2);
+                                SMX:=SMX + AUX;
+                                PRINT("Com Centroide em X= "+AUX2+" "+ UNIDADE2);
+                                MSG3:= MSG3 + " +\n { ("+ROUND(AUX,5)+") * (X - "+ROUND(AUX2,5)+") }";
+                                MSG3AJUS:= MSG3AJUS + " +\n ("+ROUND(AUX,5)+")X + ("+ROUND((-1*AUX * AUX2),5)+")";
+                         END;
+                         IF TIPO == 3 THEN
+                            IF AUX > 0 THEN
+                                MSG3:= MSG3 + " +"+ROUND(AUX,5);
+                            ELSE
+                                MSG3:= MSG3 + " "+ ROUND(AUX,5); 
+                            END;
+                         END; 
+                            AUX:= ((M1(8,CONT + 1))*(M1(7,CONT+1)-M1(7,CONT)));
+                            SF:= SF +AUX; 
+                            PRINT("Força N° "+((CONT +1)/2)+ " ▆ = "+M1(8, CONT +1)+" * ("+M1(7, CONT + 1)+" - "+M1(7, CONT)+") = "+ROUND(AUX,5)+" "+UNIDADE1);
+                            IF TIPO == 4 THEN
+                                AUX2:= ((M1(7,CONT + 1) - M1(7,CONT))/2) + M1(7,CONT);
+                                SM:= SM - (AUX * AUX2);
+                                SMX:=SMX + AUX; 
+                                PRINT("Com Centroide em X= "+AUX2+" "+ UNIDADE2);
+                                MSG3:= MSG3 + " +\n { ("+ROUND(AUX,5)+") * (X - "+ROUND(AUX2,5)+") }";
+                                MSG3AJUS:= MSG3AJUS + " +\n ("+ROUND(AUX,5)+")X + ("+ROUND((-1*AUX * AUX2),5)+")";
+                         END;
+                         IF TIPO == 3 THEN
+                            IF AUX > 0 THEN
+                                MSG3:= MSG3 + " +"+ROUND(AUX,5);
+                            ELSE
+                                MSG3:= MSG3 + " "+ ROUND(AUX,5); 
+                            END;
+                         END; 
+                         END;
+                      END;
+                      WAIT();
+                END;
+             END;
+          END;
+          FOR CONT FROM 1 TO 2*H STEP 2 DO
+              IF V1(CONT1) ≥ M1(7, CONT)  AND V1(CONT1) < M1(7, CONT +1) THEN
+                 AUX:= CONT;
+              END;
+          END;
+          IF AXF ≠ 0 THEN
+               PRINT("\n Para a Carga Distribuida Desta Seção, Temos:\n F(x)= a(X - X₀) + b ∴ Com b = F("+M1(7, AUX)+") = "+ M1(8, AUX)+"\n F("+(M1(7, AUX +1))+") = a("+(M1(7, AUX + 1)+" - "+M1(7, AUX))+") + ("+M1(8, AUX)+") ∴ "+M1(8, AUX +1)+" = a("+(M1(7, AUX + 1)+" - "+M1(7, AUX))+") + ("+M1(8, AUX)+")\n a = "+ROUND(AXF,5)+" ∴ F(x) = { ("+ROUND(AXF,5)+")*(X - "+M1(7, AUX)+") }+ ("+M1(8, AUX)+")\nF(x) = ("+ROUND(AXF,5)+")X + ("+ROUND(((−1*AXF*M1(7, AUX))+M1(8 ,AUX)),5)+")");
+               WAIT();
+               IF BXF ≠ 0 THEN
+                    IF ABS(M1(8, AUX + 1)) > ABS(M1(8, AUX)) THEN
+                        PRINT("\n Esta Carga Foi Quebrada Em Duas,\n Uma Carga Triangular e Outra Quadrada.");
+                        PRINT("\tPara a Carga Triangular Temos: \n FORÇA ⊿ = [ { F(X) - F(Xₒ) } * {X - Xₒ}/2]\n FORÇA ⊿ = [ { ("+ROUND(AXF,5)+")X + ("+ROUND(((−1*AXF*M1(7, AUX))+M1(8 ,AUX)),5)+") - ("+M1(8, AUX)+") }\n * {X - "+M1(7, AUX)+"} /2 ]");
+                        IF TIPO == 4 THEN 
+                            PRINT(" Com Centroide em { (X - "+M1(7, AUX)+") *2/3 } + ("+M1(7, AUX)+")");
+                        END;
+                        PRINT("\n\tPara a Carga Quadrada, Temos:\n FORÇA ▆▆ = [ { F(X₀) } * {X - X₀} ]\n FORÇA ▆▆ = [ { "+M1(8, AUX)+" } * {X - "+M1(7, AUX)+"} ]");
+                        IF TIPO == 4 THEN
+                            PRINT(" Com Centroide em { (X - "+M1(7, AUX)+")/2 } + ("+M1(7, AUX)+")");
+                        END;
+                        IF TIPO == 3 THEN
+                            MSG7:=" + FORÇA ⊿ + FORÇA ▆▆";
+                        END;
+                        IF TIPO == 4 THEN
+                            MSG7:=" +\n { FORÇA ⊿ * CENTROIDE } + { FORÇA ▆▆ * CENTROIDE }";
+                        END;
+                        WAIT();
+                    ELSE
+                        PRINT("\n Esta Carga Foi Quebrada Em Duas,\n Uma Carga Triangular e Outra Quadrada.");
+                        PRINT("\tPara a Carga Triangular Temos: \n FORÇA ⊿ = [ { F(X₀) - F(X) } * {X - Xₒ}/2]\n FORÇA ⊿ = [ [ ("+M1(8, AUX)+") - { ("+ROUND(AXF,5)+")X + ("+ROUND(((−1*AXF*M1(7, AUX))+M1(8 ,AUX)),5)+") } ]\n * {X - "+M1(7, AUX)+"} /2 ]");
+                        IF TIPO == 4 THEN
+                            PRINT(" Com Centroide em { (X - "+M1(7, AUX)+") /3 } + ("+M1(7, AUX)+")");
+                        END; 
+                        PRINT("\n\tPara a Carga Quadrada, Temos:\n FORÇA ▆▆ = [ { F(X) } * {X - X₀} ]\n FORÇA ▆▆ = [ { ("+ROUND(AXF,5)+")X + ("+ROUND(((−1*AXF*M1(7, AUX))+M1(8 ,AUX)),5)+") } * {X - "+M1(7, AUX)+"} ]");
+                        IF TIPO == 4 THEN
+                           PRINT(" Com Centroide em { (X - "+M1(7, AUX)+")/2 } + ("+M1(7, AUX)+")");
+                        END;
+                        IF TIPO == 3 THEN
+                            MSG7:=" + FORÇA ⊿ + FORÇA ▆▆";
+                        END;
+                        IF TIPO == 4 THEN
+                            MSG7:=" +\n { FORÇA ⊿ * (X - CENTROIDE) }\n + { FORÇA ▆▆ * (X - CENTROIDE) }";
+                        END;
+                        WAIT();
+                    END;                   
+                ELSE 
+                    PRINT("\n Sendo Esta Uma Carga Triangular, Temos:\n FORÇA = { F(x)*(X - X₀) /2 }\n FORÇA = [ { ("+ROUND(AXF,5)+")X + ("+ROUND(((−1*AXF*M1(7, AUX))+M1(8 ,AUX)),5)+")} * {X - "+M1(7, AUX)+"} /2 ]");
+                    IF TIPO == 3 THEN
+                            MSG7:=" + FORÇA";
+                        END;
+                        IF TIPO == 4 THEN
+                            MSG7:=" +\n { FORÇA * (X - CENTROIDE) }";
+                        END;
+                    IF TIPO == 4 THEN
+                       PRINT(" Com Centroide em { (X - "+M1(7, AUX)+") *2/3 } + ("+M1(7, AUX)+")"); 
+                    END;
+                END;
+         
+          END;
+          IF AXF == 0 AND BXF ≠ 0 THEN
+               PRINT("\n Para a Carga Distribuida Desta Seção, Temos:\n F(x)= "+M1(8, AUX));
+               PRINT("\n Sendo Esta Uma Carga Quadrada Temos:\n FORÇA = { F(x)*(X - X₀) }\n FORÇA = { ("+M1(8, AUX)+") * (X - "+M1(7, AUX)+") }");
+               IF TIPO == 3 THEN
+                  MSG7:=" + FORÇA";
+               END;
+               IF TIPO == 4 THEN
+                   MSG7:=" +\n { FORÇA * (X - CENTROIDE) }";
+               END;
+               IF TIPO == 4 THEN
+                   PRINT(" Com Centroide em { (X - "+M1(7, AUX)+") /2 } + ("+M1(7, AUX)+")");
+               END; 
+               WAIT();
+          END;
+          IF AXF == 0 AND BXF == 0 THEN
+               PRINT("\n Não Exitem Cargas Distribuidas Nesta Seção. Então:");
+               MSG7:="";
+               WAIT();
+          END;
+          SOMA_FORCAS:=0; AUX2:=0;
+          FOR CONT FROM 1 TO CONT1 DO
+             SOMA_FORCAS:= SOMA_FORCAS + V2(CONT);
+             SM:= SM - (V2(CONT) * V1(CONT)) - V4(CONT);
+             SMX:= SMX + V2(CONT);
+          END;
+//ESFORÇO CORTANTE
+       IF TIPO == 3 THEN       
+          SOMA_FORCAS:= SOMA_FORCAS +SF;
+          IF V2(CONT1) > 0 THEN
+              MSG1:= MSG1 + " +"+ROUND(V2(CONT1),5);
+          END;
+          IF V2(CONT1) < 0 THEN
+             MSG1:= MSG1 + " "+ROUND(V2(CONT1),5);
+          END;
+          IF AXF ≠ 0 THEN
+             IF BXF == 0 THEN
+                 MSG4:=" + [ { ("+ROUND(AXF,5)+")X + ("+ROUND(((−1*AXF*M1(7, AUX))+M1(8 ,AUX)),5)+")} * {X - "+M1(7, AUX)+"} /2 ]";
+             ELSE
+                 IF ABS(M1(8, AUX + 1)) > ABS(M1(8, AUX))THEN
+                    MSG4:=" +\n [ { ("+ROUND(AXF,5)+")X + ("+ROUND(−1*AXF*M1(7, AUX),5)+") } * {X - "+M1(7, AUX)+"} /2 ] + \n[ { "+M1(8, AUX)+" } * {X - "+M1(7, AUX)+"} ]"; 
+                 ELSE
+                    MSG4:=" +\n [ { ("+ROUND(−1* AXF,5)+")X + ("+ROUND(AXF*M1(7, AUX),5)+") } * {X - "+M1(7, AUX)+"} /2 ] + \n[ { ("+ROUND(AXF,5)+")X + ("+ROUND(((−1*AXF*M1(7, AUX))+M1(8 ,AUX)),5)+") } * {X - "+M1(7, AUX)+"} ]";
+                 END;
+             END;
+
+          END;
+          IF AXF == 0 AND BXF ≠ 0 THEN
+               MSG4:= " +\n { ("+ROUND(BXF,5)+")*(X - "+M1(7, AUX)+") }";
+               
+          END;
+          IF AXF == 0 AND BXF == 0 THEN
+             MSG4:= "";
+          END;
+          PRINT("\nFazendo o Somatório das Forças no Eixo Y=0 Temos:\n+↥ ∑Fy = 0\n\n-V +∑FOÇAS APLICADAS + ∑FORÇAS DISTRIBUIDAS = 0\n");
+          PRINT("\n -V" + MSG1 + MSG2 + MSG7+" = 0");
+          WAIT();
+          PRINT("\n V = " + MSG1 + MSG3 + MSG4);
+          WAIT();
+          PRINT("\n V = "+ROUND(SOMA_FORCAS,5)+ MSG4);
+          WAIT();
+          IF AXF ≠ 0 THEN
+              IF BXF == 0 THEN
+                 //[ { (AXF)X + (((−1*AXF*M1(7, AUX))+M1(8 ,AUX))} * {X - "+M1(7, AUX)+"} /2 ]";
+                 MSG4:= " + ("+ROUND((((−1 * M1(7, AUX) * AXF)/2) + ((−1*AXF*M1(7, AUX))+M1(8 ,AUX))/2),5)+")X + ("+ROUND((AXF /2),5)+")X²";
+                 SOMA_FORCAS:= SOMA_FORCAS - ((-1*AXF*M1(7, AUX)) + M1(8 ,AUX)) * (M1(7, AUX) /2); 
+              ELSE
+                  IF ABS(M1(8, AUX +1)) > ABS(M1(8, AUX))THEN
+                      SOMA_FORCAS:= SOMA_FORCAS + (AXF*M1(7, AUX)*M1(7, AUX)/2) - (M1(8, AUX) * M1(7, AUX));
+                      AUX2:= AUX2 - (AXF * M1(7, AUX)/2) - (AXF*M1(7, AUX)/2) + M1(8, AUX);
+                      MSG4:=" + ("+ROUND(AUX2, 5)+")X + ("+ROUND((AXF/2), 5)+")X²"; 
+                  ELSE
+                      SOMA_FORCAS:= SOMA_FORCAS - (AXF*M1(7, AUX) * M1(7, AUX) /2) - (((-1*AXF*M1(7, AUX))+M1(8 ,AUX)) * M1(7, AUX));
+                      AUX2:= AUX2 + (AXF * M1(7, AUX) /2)+ ( AXF*M1(7, AUX) /2) - (AXF * M1(7, AUX)) + ((−1*AXF*M1(7, AUX))+M1(8 ,AUX));
+                     //[ { (−1* AXF)X + (AXF*M1(7, AUX) } * {X - "+M1(7, AUX)+"} /2 ] + [ { (AXF)X + (((−1*AXF*M1(7, AUX))+M1(8 ,AUX))) } * {X - "+M1(7, AUX)+"} ]";
+                      MSG4:=" + ("+ROUND(AUX2, 5)+")X + ("+ROUND(( AXF /2),5)+")X²";  
+                  END;
+              END;
+          END;
+          IF AXF == 0 AND BXF ≠ 0 THEN
+               MSG4:= " + ("+ROUND(BXF,5)+")X";
+               SOMA_FORCAS:= SOMA_FORCAS - (M1(7, AUX) * BXF);              
+          END;
+          PRINT(MSG5+" Em "+UNIDADE1+":\n\n V(x) = "+ROUND(SOMA_FORCAS,5)+MSG4+"\n\n V("+V1(CONT1)+") = "+ROUND(V3(CONT1),5)+" "+UNIDADE1+"\n V("+V1(CONT1 +1)+") = "+ROUND(V6(CONT1 +1),5)+" "+UNIDADE1);
+          WAIT();
+       END;
+//MOMENTO FLETOR
+       IF TIPO == 4 THEN
+          IF V2(CONT1) ≠ 0 THEN
+              MSG1:= MSG1 + " +\n { ("+ROUND(V2(CONT1),5)+") * (X - "+V1(CONT1)+") }";
+              MSG1AJUS:= MSG1AJUS + " +\n ("+ROUND(V2(CONT1),5)+")X + ("+ROUND((-1*V2(CONT1)*V1(CONT1)),5)+")";
+
+          END;
+          IF V4(CONT1) < 0 THEN
+              MSG8:= MSG8 + " +"+ -1*V4(CONT1);
+          END;
+          IF V4(CONT1) > 0 THEN
+              MSG8:= MSG8 + " "+ -1*V4(CONT1);
+          END;          
+          IF AXF ≠ 0 THEN
+             IF BXF == 0 THEN
+                 MSG4:=" +\n [ { ("+ROUND(AXF,5)+")X + ("+ROUND(((−1*AXF*M1(7, AUX))+M1(8 ,AUX)),5)+")} * {X - "+M1(7, AUX)+"} /2 ] * [ X - { (X - "+M1(7, AUX)+")*2/3 + ("+M1(7, AUX)+") } ]";
+                 SF:= ((−1*AXF*M1(7, AUX)) + M1(8 ,AUX));
+                 //[{ ((AXF)X + ( ((−1*AXF*M1(7, AUX))+M1(8 ,AUX)) } * {X - M1(7, AUX)} /2 ] * [ X - { (X - M1(7, AUX))*2/3 + ("+M1(7, AUX)) } ]
+                 MSG4AJUS:=" +\n "+ROUND(((SF*M1(7, AUX)*M1(7, AUX))/6),5)+" + ("+ROUND((((AXF*M1(7, AUX)*M1(7, AUX))-(2*M1(7, AUX)*SF))/6),5)+")X + ("+ROUND(((SF-(2*AXF*M1(7, AUX)))/6),5)+")X² + ("+ROUND(((AXF)/6),5)+")X³";
+                 SM:= SM + ((SF*M1(7, AUX)*M1(7, AUX))/6);
+                 SMX:= SMX + (((AXF*M1(7, AUX)*M1(7, AUX))-(2*M1(7, AUX)*SF))/6);
+                 SMXX:= SMXX + ((SF-(2*AXF*M1(7, AUX)))/6);
+                 SMXXX:= SMXXX + (AXF)/6;
+                 MSGF:=" ("+ROUND(SM,5)+") + ("+ROUND(SMX,5)+")X + ("+ROUND(SMXX,5)+")X² + ("+ROUND(SMXXX,5)+")X³"; 
+             ELSE
+                 IF ABS(M1(8, AUX + 1)) > ABS(M1(8, AUX))THEN
+                    MSG4:=" +\n [ { ("+ROUND(AXF,5)+")X + ("+ROUND(−1*AXF*M1(7, AUX),5)+") } * {X - "+M1(7, AUX)+"} /2 ] *[X - { ( X - "+M1(7, AUX)+") *2/3 + "+M1(7, AUX)+"} ] + \n [ { "+M1(8, AUX)+" } * {X - "+M1(7, AUX)+"} ] * [ X - { (X - "+M1(7, AUX)+")/2 + "+M1(7, AUX)+"} ]";
+                    MSG4AJUS:=" +\n [ ("+ROUND(((-1*AXF*M1(7, AUX)*M1(7, AUX)*M1(7, AUX))/6),5)+") + ("+ROUND(((AXF*M1(7, AUX)*M1(7, AUX))/2),5)+")X + ("+ROUND((((AXF*M1(7, AUX)*M1(7, AUX))-(AXF*M1(7, AUX)))/6),5)+")X² +("+ROUND((AXF/6),5)+")X³ ] +\n [ ("+ROUND(((M1(8, AUX)*M1(7, AUX)*M1(7, AUX))/2),5)+") + ("+ROUND(((-2*M1(7, AUX)*M1(8, AUX))/2),5)+")X + ("+ROUND(((M1(8, AUX))/2),5)+")X² ]";
+                    SM:= SM + ((-1*AXF*M1(7, AUX)*M1(7, AUX)*M1(7, AUX))/6) + ((M1(8, AUX)*M1(7, AUX)*M1(7, AUX))/2);
+                    SMX:= SMX + ((AXF*M1(7, AUX)*M1(7, AUX))/2) + ((-2*M1(7, AUX)*M1(8, AUX))/2);
+                    SMXX:= SMXX + (((AXF*M1(7, AUX)*M1(7, AUX))-(AXF*M1(7, AUX)))/6) + ((M1(8, AUX))/2);
+                    SMXXX:= SMXXX + AXF/6;
+                    MSGF:=" ("+ROUND(SM,5)+") + ("+ROUND(SMX,5)+")X + ("+ROUND(SMXX,5)+")X² + ("+ROUND(SMXXX,5)+")X³"; 
+                 ELSE
+                    SF:=((−1*AXF*M1(7, AUX))+M1(8 ,AUX));
+                    MSG4:=" +\n [ { ("+ROUND(−1* AXF,5)+")X + ("+ROUND(AXF*M1(7, AUX),5)+") } * {X - "+M1(7, AUX)+"} /2 ] * [ X -  { (X - "+M1(7, AUX)+")/3 + ("+M1(7, AUX)+") } ] + \n [ { ("+ROUND(AXF,5)+")X + ("+ROUND(((−1*AXF*M1(7, AUX))+M1(8 ,AUX)),5)+") } * {X - "+M1(7, AUX)+"} ] * [ X - { (X - "+M1(7, AUX)+")/2 + ("+M1(7, AUX)+") } ]";
+                    MSG4AJUS:=" +\n[ ("+ROUND(((AXF*M1(7, AUX)*M1(7, AUX)*M1(7, AUX))/3),5)+") + ("+ROUND((-1*AXF*M1(7, AUX)*M1(7, AUX)),5)+")X + ("+ROUND((AXF*M1(7, AUX)),5)+")X² + ("+ROUND(((-1*AXF)/3),5)+")X³ ] +\n [ ("+ROUND(((SF*M1(7, AUX)*M1(7, AUX))/2),5)+") + ("+ROUND((((AXF*M1(7, AUX)*M1(7, AUX))+(-2*SF*M1(7, AUX)))/2),5)+")X + ("+ROUND(((SF+(-2*AXF*M1(7, AUX)))/2),5)+")X² + ("+ROUND((AXF/2),5)+")X³ ]";
+                    SM:= SM + ((AXF*M1(7, AUX)*M1(7, AUX)*M1(7, AUX))/3) + ((SF*M1(7, AUX)*M1(7, AUX))/2);
+                    SMX:= SMX + (-1*AXF*M1(7, AUX)*M1(7, AUX)) + (((AXF*M1(7, AUX)*M1(7, AUX))+(-2*SF*M1(7, AUX)))/2);
+                    SMXX:= SMXX + (AXF*M1(7, AUX)) + ((SF+(-2*AXF*M1(7, AUX)))/2);
+                    SMXXX:= SMXXX + AXF/6;
+                    MSGF:=" ("+ROUND(SM,5)+") + ("+ROUND(SMX,5)+")X + ("+ROUND(SMXX,5)+")X² + ("+ROUND(SMXXX,5)+")X³"; 
+                 END;
+             END;
+
+          END;
+          IF AXF == 0 AND BXF ≠ 0 THEN
+               MSG4:= " +\n [{ ("+ROUND(BXF,5)+")*(X - "+M1(7, AUX)+") }] * [X - { (X - "+M1(7, AUX)+") /2  + ("+M1(7, AUX)+")  } ]";
+               MSG4AJUS:=" +\n ("+ROUND(((BXF*M1(7, AUX)*M1(7, AUX))/2),5)+") + ("+ROUND((-1*BXF*M1(7, AUX)),5)+")X + ("+ROUND((BXF/2),5)+")X²";
+               SM:=SM + BXF*M1(7, AUX)*M1(7, AUX)/2;
+               SMX:=SMX - BXF*M1(7, AUX);
+               SMXX:=SMXX + BXF/2; 
+               MSGF:=" ("+ROUND(SM,5)+") + ("+ROUND(SMX,5)+")X + ("+ROUND(SMXX,5)+")X²";
+          END;
+          IF AXF == 0 AND BXF == 0 THEN
+             MSG4:= "";
+             MSG4AJUS:="";
+             MSGF:=" ("+ROUND(SM,5)+") + ("+ROUND(SMX,5)+")X";
+          END;
+          PRINT("\nFazendo o Somatório dos Momentos em X Iguais a Zero Temos:\n +↻ ∑M(x) = 0\n\n -M + ∑MOMENTOS APLICADOS +\n∑(DISTANCIA * FOÇAS APLICADAS)+\n∑(DISTANCIAS DO CENTROIDE * FORÇAS DISTRIBUIDAS)\n = 0\n");
+          WAIT();
+          PRINT("\n -M" + MSG8 + MSG1 + MSG2 + MSG7 + "= 0");
+          WAIT();
+          PRINT("\n M =" + MSG8 + MSG1 + MSG3 + MSG4);
+          WAIT();
+          PRINT("\n M =" + MSG8 + MSG1AJUS + MSG3AJUS + MSG4AJUS);
+          WAIT();
+          PRINT(MSG5 + " Em "+ UNIDADE1 +" * "+ UNIDADE2+" :\n\n M(x) = "+ MSGF+"\n\n M("+V1(CONT1)+") = "+ROUND(V5(CONT1),5)+" "+UNIDADE1+" * "+UNIDADE2+"\n M("+V1(CONT1 +1)+") = "+ROUND(V7(CONT1 +1),5)+" "+UNIDADE1+" * "+ UNIDADE2);
+          WAIT();
+       END;
+   END;
+PRINT("\n\nPRESSIONE UMA TECLA PARA CONTINUAR");
+WAIT();
+END;
+
+
+EXPORT VIGAS() //Inicia Programa
+BEGIN
+G:=0; H:=0; I:=0; J:=0; Z:=0;
+REDIM(M1,{1,1});
+
+M1(1,1):=0;
+REDIM(M1,{8,10});
+L0:={"mm","cm","m","in","ft"};
+L1:={"KN","N","Kip","lb"};
+L2:={"MPa","KPa","Pa","Ksi","Psi"};
+PAGINA_INICIAL();
+LOCAL MENU, MENU2, UNIDADE1, UNIDADE2;
+REPEAT 
+INPUT({{MENU,{"PROPRIEDADES GEOMÉTRICAS","CALCULO DAS FORÇAS" ,"MOSTRAR FORÇAS DE REAÇÃO","MOSTRAR FORÇA CORTANTE","MOSTRAR MOMENTO FLETOR","CALCULO DAS TENSÕES","MOSTRAR TENSÕES COMBINADAS","LINHA ELÁSTICA","SAIR"},{30,65,1}}}, "MENU PRINCIPAL","MENU: ","Selecione a Opção.");
+IF UNI2 == 1 THEN
+       UNIDADE1:="KN";
+       UNIDADE2:="m";
+    END;
+   IF UNI2 == 2 THEN
+      UNIDADE1:="N";
+      UNIDADE2:="m";
+   END;
+   IF UNI2 == 3 THEN
+      UNIDADE1:="KIP";
+      UNIDADE2:="ft";
+   END;
+   IF UNI2 == 4 THEN
+      UNIDADE1:="lb";
+      UNIDADE2:="ft";
+   END;
+   IF UNI2 == 5 THEN
+      UNIDADE1:="KIP";
+      UNIDADE2:="in";
+   END;
+   IF UNI2 == 6 THEN
+      UNIDADE1:="lb";
+      UNIDADE2:="in";
+   END;
+
+
+IF MENU == 1THEN
+PROPRIEDADES_VIGAS();
+END;
+IF MENU == 2 THEN
+FAZ_VIGA();
+END;
+IF MENU == 3  AND G > 0 THEN
+LOCAL MSG1:="",MSG2:="",MSG3:="", VER_CONTAS;
+LOCAL CONT, CONT2, SOMA_CARGAS:=0, SOMA_MOMENTOS:=0;
+    IF K ==1 THEN
+       PRINT();
+       PRINT("\nA Força de Reação no Primeiro Apoio que Está em X= "+M1(1,1)+" "+UNIDADE2);
+       PRINT("É R1= "+M1(2,1)+ " "+UNIDADE1);
+       PRINT("\nA Força de Reação no Segundo Apoio que Está em X= "+M1(1,2)+" "+UNIDADE2);
+       PRINT("É R2= "+M1(2,2)+ " "+UNIDADE1);
+       WAIT();
+    END;
+    IF K==2 THEN
+       PRINT();
+       PRINT("\nA Força de Reação, Está no Inicio da Viga em X= "+M1(1,1)+" "+UNIDADE2);
+       PRINT("É R1= "+M1(2,1)+ " "+UNIDADE1);
+       PRINT("\nA Reação Momento, Está no Inicio da Viga em X= "+M1(1,1)+" "+UNIDADE2);
+       PRINT("É R2= "+M1(2,3)+ " "+UNIDADE1+" * "+UNIDADE2);
+       WAIT(); 
+    END;
+    IF K==3 THEN
+       PRINT();
+       PRINT("\nA Força de Reação, Está no Final da Viga em X= "+M1(1,1)+" "+UNIDADE2);
+       PRINT("É R1= "+M1(2,1)+ " "+UNIDADE1);
+       PRINT("\nA Reação Momento, Está no Final da Viga em X= "+M1(1,1)+" "+UNIDADE2);
+       PRINT("É R2= "+M1(2,3)+ " "+UNIDADE1+" * "+UNIDADE2);
+       WAIT();
+    END;
+    VER_CONTAS:=MSGBOX("\nDeseja Ver os Calculos Passo a Passo.\n ", TRUE);
+    IF VER_CONTAS == 1 THEN
+    VER_CONTAS_REACAO_DE_APOIO(UNIDADE1, UNIDADE2);
+    END;
+
+END;
+
+IF MENU == 4  AND G > 0 THEN
+LOCAL MENU_CHOOSE; 
+    REPEAT
+      CHOOSE(MENU_CHOOSE,"ESFORÇO CORTANTE","Ver Gráfico", "Ver Calculos Por Integração", "Ver calculos Por Cortes", "Ver Pontos de Interesse", "Ver Ponto Espocifico", "Voltar");
+      IF MENU_CHOOSE == 1 THEN
+        FAZ_GRAFICO_CORTANTE(0,0);
+      END;
+      IF MENU_CHOOSE == 2 THEN
+         LOCAL AXF, BXF; 
+         LOCAL AXC, BXC, CXC, AUX, AUX2, CONT1;
+         LOCAL MSG1:="", MSG2:="",MSG3:="", MSG4:=""; 
+         FOR CONT1 FROM 1 TO Z - 1 DO
+             DIAGRAMA_DA_VIGA(1, CONT1);
+             PRINT();
+                     AXF:= M2(1, CONT1);
+                     BXF:= M2(2, CONT1);
+                     AXC:= M3(1, CONT1);
+                     BXC:= M3(2, CONT1);
+                     CXC:= M3(3, CONT1);
+                     AUX:= V1(CONT1 +1) - V1(CONT1);
+                     MSG1:="\n\tPara a Seção N° " + CONT1+"\n"+"Que se Inicia em X= "+V1(CONT1)+" "+UNIDADE2+" e Finaliza em X= "+V1(CONT1 +1)+" "+UNIDADE2+" Temos:";
+                          IF AXF ≠ 0 THEN
+                              AUX2:=AXF * AUX + BXF;
+                              MSG2:= "\nF(x) = ax + b\nb = F(0) → b = "+ROUND(BXF,5)+"\nF("+AUX+") = a("+AUX+") + ("+ROUND(BXF,5)+")\n"+ ROUND(AUX2,5)+" = a("+AUX+") + ("+ROUND(BXF,5)+") → a = "+ROUND(AXF,5)+"\nF(x) = ("+ROUND(AXF,5)+")X + ("+ROUND(BXF,5)+")";
+                              MSG3:= "\nV(x) = ∫ F(x)∂x\nV(x) = ∫ (("+ROUND(AXF,5)+")X + ("+ROUND(BXF,5)+"))∂x\nV(x) = ("+ROUND(AXC,5)+")X² + ("+ROUND(BXC,5)+")X + "+"K\nSendo K a Constante de Integração, Temos:\nK = V(0) = "+ROUND(CXC,5); 
+                              MSG4:= "\nEntão Temos em x: 0 → "+AUX+"\nV(x) = ("+ROUND(AXC,5)+")X² + ("+ROUND(BXC,5)+")X + ("+ROUND(CXC,5)+")"; 
+                          END;
+                          IF AXF == 0 AND BXF ≠ 0 THEN
+                               MSG2:= "\nF(x) = "+BXF;
+                               MSG3:= "\nV(x) = ∫ F(x)∂x\nV(x) = ∫ ("+BXF+")∂x\nV(x) = ("+BXC+")X + "+"K\nSendo K a Constante de Integração, Temos:\nK = V(0) = "+ROUND(CXC,5); 
+                               MSG4:= "\nEntão Temos em x: 0 → "+AUX+"\nV(x) = ("+BXC+")X + ("+ROUND(CXC,5)+")";
+                          END;
+                          IF AXF == 0 AND BXF == 0 THEN
+                               MSG2:= "\nNão Há Cargas Distribuidas Nesta Seção.";
+                               MSG3:= "\nPortanto V(x) = V(0) = "+ROUND(CXC,5);
+                               MSG4:= "\nEntão Temos em x: 0 → "+AUX+"\nV(x) = "+ROUND(CXC,5);
+                          END;
+                     PRINT(MSG1+MSG2+MSG3+MSG4+"\n\n V(0) = "+ROUND(V3(CONT1),5)+" "+UNIDADE1+"\n V("+(V1(CONT1 +1) - V1(CONT1))+") = "+ROUND(V6(CONT1 +1),5)+" "+UNIDADE1); 
+         WAIT();
+         END;
+         PRINT("\n\nPRESSIONE UMA TECLA PARA CONTINUAR");
+         WAIT();
+
+      END;
+      IF MENU_CHOOSE == 3  THEN
+         FAZ_CORTANTE_FLETOR_CORTES(UNIDADE1, UNIDADE2, 3);
+         
+      END;
+      IF MENU_CHOOSE == 4  THEN
+         PRINT();
+         LOCAL CONT1, CONT2:=0, CONT3:=0;
+         FOR CONT1 FROM 1 TO Z DO
+             CONT2:= CONT2 + 3;
+             CONT3:= CONT3 + 1;
+             PRINT("\n\n\tPARA O PONTO N° " + CONT3+" TEMOS:");
+             PRINT("POSIÇÃO NA VIGA = " +V1(CONT1)+" "+UNIDADE2);
+             IF V2(CONT1) ≠ 0 THEN
+                 PRINT("ESFORÇO CORTANTE INICIAL = "+ROUND(V6(CONT1),5)+" "+UNIDADE1);
+                 PRINT("FORÇA APLICADA    = "+ROUND(V2(CONT1),5)+" "+UNIDADE1);
+                 PRINT("ESFORÇO CORTANTE FINAL = "+ROUND(V3(CONT1),5)+" "+UNIDADE1); 
+             ELSE
+                 PRINT("ESFORÇO CORTANTE = "+ROUND(V3(CONT1),5)+" "+UNIDADE1);   
+             END;
+             WAIT();
+             IF CONT1 <= Z-1 THEN
+                 IF M5(3, CONT2) ≠ 0 THEN
+                    CONT3:= CONT3 + 1;
+                    PRINT("\n\n\tPARA O PONTO N° " + CONT3+" TEMOS:");
+                    PRINT("POSIÇÃO NA VIGA = " +M5(3,CONT2)+" "+UNIDADE2);
+                    PRINT("ESTE É UM PONTO ONDE HÁ UMA MUDANÇA\nNO SINAL DO ESFORÇO CORTANTE\nESFORÇO CORTANTE = 0"); 
+                 END;
+                 WAIT();
+             END;
+         END;
+
+         PRINT("\n\nPRESSIONE UMA TECLA PARA CONTINUAR");
+         WAIT();
+      END;
+      IF MENU_CHOOSE == 5 THEN
+           LOCAL X;
+           INPUT({{X,[0,1],{50,30,1}}},"PONTO DE INTERESSE","POSIÇÃO: ","Digite a Posição na Viga ");
+           IF X < 0  OR X > G THEN
+              MSGBOX(" \nPONTO INEXISTENTE\n ");
+           ELSE
+               FAZ_GRAFICO_CORTANTE(1,X);
+              LOCAL CONT1;
+              FOR CONT1 FROM 1 TO Z DO
+                  IF V1(CONT1) == X THEN
+                     IF V2(CONT1) ≠ 0 THEN
+                         PRINT();
+                         PRINT("\n\nESFORÇO CORTANTE INICIAL = "+V6(CONT1)+" "+UNIDADE1);
+                         PRINT("FORÇA APLICADA    = "+V2(CONT1)+" "+UNIDADE1);
+                         PRINT("ESFORÇO CORTANTE FINAL = "+V3(CONT1)+" "+UNIDADE1); 
+                     ELSE
+                         PRINT();
+                         PRINT("\n\nESFORÇO CORTANTE = "+V3(CONT1)+" "+UNIDADE1);   
+                     END;
+                  END;
+              END;
+              FOR CONT1 FROM 1 TO Z -1 DO
+                  IF V1(CONT1) < X AND V1(CONT1 + 1) > X THEN
+                     LOCAL AXC, BXC, CXC, AUX, YXC;
+                     AXC:= M3(1, CONT1);
+                     BXC:= M3(2, CONT1);
+                     CXC:= M3(3, CONT1);
+                     AUX:= X - V1(CONT1);
+                     YXC:= (AXC * AUX^2)+(BXC * AUX) + CXC;
+                     PRINT();
+                     PRINT("\nO Ponto com X= "+X+" "+UNIDADE2);
+                     PRINT("Tem Um Esforço Cortante = "+YXC+" "+UNIDADE1);
+                  END;
+              END;
+              WAIT();
+           END;
+
+       END;
+      UNTIL MENU_CHOOSE == 6;
+
+END;
+
+IF MENU == 5 AND G > 0  THEN
+LOCAL MENU_CHOOSE;
+      
+      REPEAT
+      CHOOSE(MENU_CHOOSE,"MOMENTO FLETOR","Ver Gráfico", "Ver Calculos Por Integração", "Ver calculos Por Cortes", "Ver Pontos de Interesse","Ver Ponto Especifico", "Voltar");
+      IF MENU_CHOOSE == 1 THEN
+         FAZ_GRAFICO_FLETOR(0,0);
+      END;
+      IF MENU_CHOOSE == 2 THEN
+         LOCAL AXM, BXM, CXM, DXM; 
+         LOCAL AXC, BXC, CXC, AUX, AUX2, CONT1;
+         LOCAL MSG1:="", MSG2:="",MSG3:="", MSG4:="";
+         FOR CONT1 FROM 1 TO Z - 1 DO
+            DIAGRAMA_DA_VIGA(2, CONT1);
+            PRINT();
+                     AXM:= M4(1, CONT1); CXM:= M4(3, CONT1); 
+                     BXM:= M4(2, CONT1); DXM:= M4(4, CONT1);
+                     AXC:= M3(1, CONT1);
+                     BXC:= M3(2, CONT1);
+                     CXC:= M3(3, CONT1);
+                     AUX:= V1(CONT1 +1) - V1(CONT1);
+                     MSG1:="\n\tPara a Seção N° " + CONT1+"\n"+"Que se Inicia em X= "+V1(CONT1)+" "+UNIDADE2+" e Finaliza em X= "+V1(CONT1 +1)+" "+UNIDADE2+" Temos:";
+                          IF AXC ≠ 0 THEN
+                              MSG3:= "\nM(x) = ∫ (("+ROUND(AXC,5)+")X² + ("+ROUND(BXC,5)+")X +("+ROUND(CXC,5)+"))∂x\nM(x) = ("+ROUND(AXM,5)+")X³ + ("+ROUND(BXM,5)+")X² + ("+ROUND(CXM,5)+")X + K\nSendo K a Constante de Integração, Temos:\nK = M(0) = "+ROUND(DXM,5); 
+                              MSG4:= "\nEntão Temos em x: 0 → "+AUX+"\nM(x) = ("+ROUND(AXM,5)+")X³ + ("+ROUND(BXM,5)+")X² + ("+ROUND(CXM,5)+")X + ("+ROUND(DXM,5)+")"; 
+                          END;
+                          IF AXC == 0 AND BXC ≠ 0 THEN
+                               MSG3:= "\nM(x) = ∫ (("+ROUND(BXC,5)+")X + ("+ROUND(CXC,5)+"))∂x\nM(x) = ("+ROUND(BXM,5)+")X² + ("+ROUND(CXC,5)+")X + K\nSendo K a Constante de Integração, Temos:\nK = M(0) = "+ROUND(DXM,5); 
+                               MSG4:= "\nEntão Temos em x: 0 → "+AUX+"\nM(x) = ("+BXM+")X² + ("+CXM+")X + ("+DXM+")";
+                          END;
+                          IF AXC == 0 AND BXC == 0 AND CXC ≠ 0 THEN
+                               MSG3:= "\nM(x) = ∫ ("+ROUND(CXC,5)+")∂x\nM(x) = ("+ROUND(CXC,5)+")X + K\nSendo K a Constante de Integração, Temos:\nK = M(0) = "+ROUND(DXM,5);
+                               MSG4:= "\nEntão Temos em x: 0 → "+AUX+"\nM(x) = ("+ROUND(CXM,5)+")X + ("+ROUND(DXM,5)+")";
+                          END;
+                          IF AXC == 0 AND BXC == 0 AND CXC == 0 THEN
+                               MSG3:= "\nNão Há Esforço Cortante Nesta Seção.\nPortanto M(x) = M(0) = "+ROUND(DXM,5);
+                               MSG4:= "\nEntão Temos em x: 0 → "+AUX+"\nM(x) = "+ROUND(DXM,5); 
+                          END;
+
+                     PRINT(MSG1+"\nM(x) = ∫ V(x)∂x"+MSG3+MSG4+"\n\n M(0) = "+ROUND(V5(CONT1),5)+" "+UNIDADE1+" * "+UNIDADE2+"\n M("+(V1(CONT1 +1) - V1(CONT1))+") = "+ROUND(V7(CONT1 +1),5)+" "+UNIDADE1+" * "+ UNIDADE2); 
+         WAIT();
+         END;
+         PRINT("\n\nPRESSIONE UMA TECLA PARA CONTINUAR");
+         WAIT();
+      END;
+      IF MENU_CHOOSE == 3  THEN
+          FAZ_CORTANTE_FLETOR_CORTES(UNIDADE1, UNIDADE2, 4);
+      END;
+      IF MENU_CHOOSE == 4  THEN
+      PRINT();
+         LOCAL CONT1, CONT2:=0, CONT3:=0;
+         FOR CONT1 FROM 1 TO Z DO
+             CONT2:= CONT2 +3;
+             CONT3:= CONT3 +1;
+             PRINT("\n\n\tPARA O PONTO N° " + CONT3+" TEMOS:");
+             PRINT("POSIÇÃO NA VIGA = " +V1(CONT1)+" "+UNIDADE2);
+             IF V4(CONT1) ≠ 0 THEN
+                 PRINT("MOMENTO FLETOR INICIAL = "+ROUND(V7(CONT1),5)+" "+UNIDADE1+" * "+UNIDADE2);
+                 PRINT("MOMENTO APLICADO    = "+ROUND(V4(CONT1),5)+" "+UNIDADE1+" * "+UNIDADE2);
+                 PRINT("MOMENTO FLETOR FINAL = "+ROUND(V5(CONT1),5)+" "+UNIDADE1+" * "+UNIDADE2); 
+             ELSE
+                 PRINT("MOMENTO FLETOR = "+ROUND(V5(CONT1),5)+" "+UNIDADE1+" * "+UNIDADE2);   
+             END;
+             WAIT();
+             IF CONT1 <= Z-1 THEN
+                 IF M5(3, CONT2) ≠ 0 THEN
+                    CONT3:= CONT3 +1;
+                    PRINT("\n\n\tPARA O PONTO N° " + CONT3+" TEMOS:");
+                    PRINT("POSIÇÃO NA VIGA = " +M5(3,CONT2)+" "+UNIDADE2);
+                    PRINT("ESTE É UM PONTO ONDE HÁ UMA MUDANÇA\nNO SINAL DO ESFORÇO CORTANTE\nMOMENTO FLETOR = "+M5(4,CONT2)+" "+UNIDADE1+" * "+UNIDADE2); 
+                 END;
+             WAIT();
+             END;
+         END;
+
+         PRINT("\n\nPRESSIONE UMA TECLA PARA CONTINUAR");
+         WAIT();
+      END;
+      IF MENU_CHOOSE == 5 THEN
+           LOCAL X;
+           INPUT({{X,[0,1],{50,30,1}}},"PONTO DE INTERESSE","POSIÇÃO: ","Digite a Posição na Viga ");
+           IF X < 0  OR X > G THEN
+              MSGBOX(" \nPONTO INEXISTENTE\n ");
+           ELSE
+               FAZ_GRAFICO_FLETOR(1,X);
+              LOCAL CONT1;
+              FOR CONT1 FROM 1 TO Z DO
+                  IF V1(CONT1) == X THEN
+                    IF V4(CONT1) ≠ 0 THEN
+                       PRINT();
+                       PRINT("MOMENTO FLETOR INICIAL = "+V7(CONT1)+" "+UNIDADE1+" * "+UNIDADE2);
+                       PRINT("MOMENTO APLICADO    = "+V4(CONT1)+" "+UNIDADE1+" * "+UNIDADE2);
+                       PRINT("MOMENTO FLETOR FINAL = "+V5(CONT1)+" "+UNIDADE1+" * "+UNIDADE2); 
+                    ELSE
+                       PRINT();
+                       PRINT("MOMENTO FLETOR = "+V5(CONT1)+" "+UNIDADE1+" * "+UNIDADE2);   
+                    END; 
+                  END;
+              END;
+              FOR CONT1 FROM 1 TO Z -1 DO
+                  IF V1(CONT1) < X AND V1(CONT1 + 1) > X THEN
+                     LOCAL AXM, BXM, CXM, DXM, AUX, YXM;
+                     AXM:= M4(1, CONT1);
+                     BXM:= M4(2, CONT1);
+                     CXM:= M4(3, CONT1);
+                     DXM:= M4(4, CONT1);
+                     AUX:= X - V1(CONT1);
+                     YXM:= (AXM * AUX^3) + (BXM * AUX^2)+(CXM * AUX) + DXM;
+                     PRINT();
+                     PRINT("\nO Ponto com X= "+X+" "+UNIDADE2);
+                     PRINT("Tem Momento Fletor = "+YXM+" "+UNIDADE1+" * "+UNIDADE2);
+                  END;
+              END;
+              WAIT();
+           END;
+      END;
+
+      UNTIL MENU_CHOOSE == 6;
+END;
+
+IF MENU == 6 AND G > 0 THEN
+MSGBOX(" \nPronto na Versão 1.0.1 do Programa\n ");
+END;
+
+IF MENU == 7  AND G > 0THEN
+MSGBOX(" \nPronto na Versão 1.0.1 do Programa\n ");
+END;
+
+
+IF MENU >= 3  AND MENU <= 7  AND G <= 0 THEN
+MSGBOX(" \nTamanho da Viga Invalido\n ");
+END;
+
+
+UNTIL MENU == 9;
+END;
+
+
+ Μ ʎɀX D ʋ@                                 ʄ￿￿￿￿X D ʋ@                                 ʄ￿￿￿￿X D ʋ@                                 ʄ￿￿￿￿X D ʋ@                                 ʄ￿￿￿￿X D ʋ@                                 ʄ￿￿￿￿X D ʋ@                                 ʄ￿￿￿￿X D ʋ@                                 ʄ￿￿￿￿X D ʋ@                                 ʄ￿￿￿￿X D ʋ@                                 ʄ￿￿￿￿X D ʋ@                                 ʄ￿￿￿￿

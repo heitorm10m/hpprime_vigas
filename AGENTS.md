@@ -1,0 +1,31 @@
+# Regras do Projeto `hpprime_vigas`
+
+- Este projeto mantém e evolui o app **VIGAS 01** da **HP Prime** em **HP PPL**.
+- Não reescrever tudo do zero sem necessidade.
+- Preservar a lógica útil existente sempre que ela estiver correta.
+- Corrigir bugs do núcleo antes de adicionar novas funcionalidades.
+- Toda alteração deve indicar:
+  - função alterada;
+  - motivo da alteração;
+  - impacto esperado.
+- Manter compatibilidade com a calculadora física como requisito central.
+- Evitar inflar escopo para além de vigas clássicas em teoria linear de vigas.
+- Toda geometria suportada deve convergir para a mesma estrutura de saída:
+  - `A`
+  - `YN`
+  - `I`
+  - `c_sup`
+  - `c_inf`
+  - `b(y)`
+  - `Q(y)`
+- Tensões devem seguir a leitura clássica:
+  - `sigma(x,y) = -M(x)/I * (y - YN)`
+  - `tau(x,y) = V(x)Q(y)/(I*b(y))`
+- Linha elástica só deve ser expandida depois de estabilizar:
+  - propriedades geométricas;
+  - reações de apoio;
+  - diagramas de cortante;
+  - diagramas de momento.
+- Não mover o projeto para outra plataforma.
+- Não trocar a linguagem-alvo.
+- Priorizar clareza matemática, rastreabilidade e compatibilidade com HP Prime.

@@ -1,0 +1,12 @@
+PENDENTE
+
+Este arquivo será usado para guardar uma versão extraída e mais legível do
+código-fonte HP PPL presente em `vigas01.hpappprgm`.
+
+Origem atual disponível:
+- `original/vigas01.hpappprgm`
+
+Próximo passo recomendado:
+- extrair e normalizar o código do app;
+- separar cabeçalho binário de conteúdo HP PPL;
+- documentar funções, entradas e dependências.
